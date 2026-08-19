@@ -1,0 +1,386 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+
+// ============================================================
+// USER
+// ============================================================
+//
+// Represents the user's account and authentication identity.
+//
+
+model User {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  email        String @unique
+  passwordHash String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  learnerProfile LearnerProfile?
+  subscriptions  Subscription[]
+  sessions       Session[]
+}
+
+
+// ============================================================
+// AUTHENTICATION SESSION
+// ============================================================
+//
+// Represents an authenticated login session.
+//
+// A user can have multiple active sessions, for example:
+// - Laptop
+// - Phone
+// - Another browser
+//
+// The token is stored server-side and should also be sent to
+// the browser using a secure HTTP-only cookie.
+//
+
+model Session {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId String @db.ObjectId
+
+  user User @relation(fields: [userId], references: [id])
+
+  token String @unique
+
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  createdAt DateTime @default(now())
+}
+
+
+// ============================================================
+// LEARNER PROFILE
+// ============================================================
+//
+// Represents the learner's learning identity and current state.
+//
+// `level` is optional because a newly registered learner has
+// not necessarily completed onboarding or placement yet.
+//
+
+model LearnerProfile {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @unique @db.ObjectId
+
+  user User @relation(fields: [userId], references: [id])
+
+  level       String?
+  currentMode LearningMode @default(LEARN)
+  currentDay  Int          @default(1)
+
+  currentCurriculumId String?
+  currentExerciseId   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions           LearningSession[]
+  exerciseAttempts   ExerciseAttempt[]
+  assessmentResults  AssessmentResult[]
+  progressionRecords ProgressionRecord[]
+}
+
+
+// ============================================================
+// SUBSCRIPTION PLAN
+// ============================================================
+//
+// Defines the available PRÜFI subscription products.
+//
+
+model SubscriptionPlan {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  name        String @unique
+  description String?
+
+  // Stored in the smallest currency unit.
+  // Example: 999 = €9.99
+  price    Int
+  currency String @default("EUR")
+
+  interval BillingInterval
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+
+// ============================================================
+// SUBSCRIPTION
+// ============================================================
+//
+// Represents a user's actual subscription.
+//
+// Subscription status will eventually determine whether the
+// learner has access to paid PRÜFI functionality.
+//
+
+model Subscription {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId String @db.ObjectId
+  planId String @db.ObjectId
+
+  user User @relation(fields: [userId], references: [id])
+  plan SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  status SubscriptionStatus @default(ACTIVE)
+
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+
+  startedAt   DateTime @default(now())
+  cancelledAt DateTime?
+
+  // External payment provider information.
+  provider               String?
+  providerCustomerId     String?
+  providerSubscriptionId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events SubscriptionEvent[]
+}
+
+
+// ============================================================
+// SUBSCRIPTION EVENT
+// ============================================================
+//
+// Immutable history of important subscription events.
+//
+
+model SubscriptionEvent {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  subscriptionId String @db.ObjectId
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+
+  type SubscriptionEventType
+
+  providerEventId String?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+}
+
+
+// ============================================================
+// LEARNING SESSION
+// ============================================================
+//
+// Represents one actual PRÜFI learning session.
+//
+// This is different from the authentication Session above.
+//
+// Authentication Session:
+//   "Who is logged in?"
+//
+// LearningSession:
+//   "What learning activity is currently happening?"
+//
+
+model LearningSession {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  learnerId String @db.ObjectId
+
+  learner LearnerProfile @relation(fields: [learnerId], references: [id])
+
+  curriculumId String
+  level        String?
+  day          Int
+
+  mode LearningMode
+
+  status SessionStatus @default(IN_PROGRESS)
+
+  // ----------------------------------------------------------
+  // Runtime position
+  // ----------------------------------------------------------
+
+  currentExerciseIndex Int @default(0)
+
+  currentBlock String?
+  currentStep  String?
+
+  // Flexible runtime data.
+  // Stores diagnostic results, task state,
+  // learner responses and other temporary
+  // curriculum-specific runtime information.
+  runtimeState Json?
+
+  // ----------------------------------------------------------
+  // Lifecycle
+  // ----------------------------------------------------------
+
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // ----------------------------------------------------------
+  // Related attempts
+  // ----------------------------------------------------------
+
+  exerciseAttempts ExerciseAttempt[]
+}
+
+model ExerciseAttempt {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  learnerId String @db.ObjectId
+  sessionId String @db.ObjectId
+
+  learner LearnerProfile @relation(fields: [learnerId], references: [id])
+  session LearningSession @relation(fields: [sessionId], references: [id])
+
+  exerciseId String
+
+  answer Json?
+
+  status ExerciseAttemptStatus @default(SUBMITTED)
+
+  submittedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assessmentResult AssessmentResult?
+}
+// ============================================================
+// ASSESSMENT RESULT
+// ============================================================
+//
+// Stores the result produced by the assessment engine.
+//
+// Assessment asks:
+// "How did the learner perform?"
+//
+// Progression asks:
+// "What should happen next?"
+//
+
+model AssessmentResult {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  learnerId String @db.ObjectId
+  attemptId String @unique @db.ObjectId
+
+  learner LearnerProfile @relation(fields: [learnerId], references: [id])
+
+  attempt ExerciseAttempt @relation(fields: [attemptId], references: [id])
+
+  score Float
+
+  passed  Boolean
+  mastery Boolean
+
+  feedback String[]
+
+  details Json?
+
+  createdAt DateTime @default(now())
+}
+
+
+// ============================================================
+// PROGRESSION RECORD
+// ============================================================
+//
+// Records decisions made by the progression engine.
+//
+
+model ProgressionRecord {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  learnerId String @db.ObjectId
+
+  learner LearnerProfile @relation(fields: [learnerId], references: [id])
+
+  exerciseId String
+
+  assessmentResultId String?
+
+  action ProgressionAction
+
+  reason String
+
+  previousState Json?
+  nextState     Json?
+
+  createdAt DateTime @default(now())
+}
+
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum LearningMode {
+  LEARN
+  PERFORM
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum ExerciseAttemptStatus {
+  STARTED
+  SUBMITTED
+}
+
+enum ProgressionAction {
+  REMEDIATE
+  REPEAT
+  PROGRESS
+  COMPLETE
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum SubscriptionEventType {
+  CREATED
+  PAYMENT_SUCCEEDED
+  PAYMENT_FAILED
+  RENEWED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}

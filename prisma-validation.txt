@@ -1,0 +1,200 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:123[0m
+[1;94m   | [0m
+[1;94m122 | [0m
+[1;94m123 | [0m  [1;91msubscription Subscription @relation([0m
+[1;94m124 | [0m    fields: [subscriptionId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:124[0m
+[1;94m   | [0m
+[1;94m123 | [0m  subscription Subscription @relation(
+[1;94m124 | [0m    [1;91mfields: [subscriptionId],[0m
+[1;94m125 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:125[0m
+[1;94m   | [0m
+[1;94m124 | [0m    fields: [subscriptionId],
+[1;94m125 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:126[0m
+[1;94m   | [0m
+[1;94m125 | [0m    references: [id]
+[1;94m126 | [0m  [1;91m)[0m
+[1;94m127 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:147[0m
+[1;94m   | [0m
+[1;94m146 | [0m
+[1;94m147 | [0m  [1;91mlearner LearnerProfile @relation([0m
+[1;94m148 | [0m    fields: [learnerId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:148[0m
+[1;94m   | [0m
+[1;94m147 | [0m  learner LearnerProfile @relation(
+[1;94m148 | [0m    [1;91mfields: [learnerId],[0m
+[1;94m149 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:149[0m
+[1;94m   | [0m
+[1;94m148 | [0m    fields: [learnerId],
+[1;94m149 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:150[0m
+[1;94m   | [0m
+[1;94m149 | [0m    references: [id]
+[1;94m150 | [0m  [1;91m)[0m
+[1;94m151 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:182[0m
+[1;94m   | [0m
+[1;94m181 | [0m
+[1;94m182 | [0m  [1;91mlearner LearnerProfile @relation([0m
+[1;94m183 | [0m    fields: [learnerId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:183[0m
+[1;94m   | [0m
+[1;94m182 | [0m  learner LearnerProfile @relation(
+[1;94m183 | [0m    [1;91mfields: [learnerId],[0m
+[1;94m184 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:184[0m
+[1;94m   | [0m
+[1;94m183 | [0m    fields: [learnerId],
+[1;94m184 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:185[0m
+[1;94m   | [0m
+[1;94m184 | [0m    references: [id]
+[1;94m185 | [0m  [1;91m)[0m
+[1;94m186 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:187[0m
+[1;94m   | [0m
+[1;94m186 | [0m
+[1;94m187 | [0m  [1;91msession LearningSession @relation([0m
+[1;94m188 | [0m    fields: [sessionId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:188[0m
+[1;94m   | [0m
+[1;94m187 | [0m  session LearningSession @relation(
+[1;94m188 | [0m    [1;91mfields: [sessionId],[0m
+[1;94m189 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:189[0m
+[1;94m   | [0m
+[1;94m188 | [0m    fields: [sessionId],
+[1;94m189 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:190[0m
+[1;94m   | [0m
+[1;94m189 | [0m    references: [id]
+[1;94m190 | [0m  [1;91m)[0m
+[1;94m191 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:217[0m
+[1;94m   | [0m
+[1;94m216 | [0m
+[1;94m217 | [0m  [1;91mlearner LearnerProfile @relation([0m
+[1;94m218 | [0m    fields: [learnerId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:218[0m
+[1;94m   | [0m
+[1;94m217 | [0m  learner LearnerProfile @relation(
+[1;94m218 | [0m    [1;91mfields: [learnerId],[0m
+[1;94m219 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:219[0m
+[1;94m   | [0m
+[1;94m218 | [0m    fields: [learnerId],
+[1;94m219 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:220[0m
+[1;94m   | [0m
+[1;94m219 | [0m    references: [id]
+[1;94m220 | [0m  [1;91m)[0m
+[1;94m221 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:222[0m
+[1;94m   | [0m
+[1;94m221 | [0m
+[1;94m222 | [0m  [1;91mattempt ExerciseAttempt @relation([0m
+[1;94m223 | [0m    fields: [attemptId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:223[0m
+[1;94m   | [0m
+[1;94m222 | [0m  attempt ExerciseAttempt @relation(
+[1;94m223 | [0m    [1;91mfields: [attemptId],[0m
+[1;94m224 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:224[0m
+[1;94m   | [0m
+[1;94m223 | [0m    fields: [attemptId],
+[1;94m224 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:225[0m
+[1;94m   | [0m
+[1;94m224 | [0m    references: [id]
+[1;94m225 | [0m  [1;91m)[0m
+[1;94m226 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:249[0m
+[1;94m   | [0m
+[1;94m248 | [0m
+[1;94m249 | [0m  [1;91mlearner LearnerProfile @relation([0m
+[1;94m250 | [0m    fields: [learnerId],
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:250[0m
+[1;94m   | [0m
+[1;94m249 | [0m  learner LearnerProfile @relation(
+[1;94m250 | [0m    [1;91mfields: [learnerId],[0m
+[1;94m251 | [0m    references: [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mField declarations don't require a `:`.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:251[0m
+[1;94m   | [0m
+[1;94m250 | [0m    fields: [learnerId],
+[1;94m251 | [0m    references[1;91m:[0m [id]
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: This line is not a valid field or attribute definition.[0m
+  [1;94m-->[0m  [4mprisma/schema.prisma:252[0m
+[1;94m   | [0m
+[1;94m251 | [0m    references: [id]
+[1;94m252 | [0m  [1;91m)[0m
+[1;94m253 | [0m
+[1;94m   | [0m
+
+Validation Error Count: 28
+[Context: validate]
+
+Prisma CLI Version : 7.9.1
