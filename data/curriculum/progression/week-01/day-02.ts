@@ -5,58 +5,77 @@
  * Topic: Klimawandel
  * English: Climate Change
  *
- * Main skills:
+ * PRIMARY SKILLS
  *
- *   SPRECHEN — Teil 1: Vortrag halten
- *   SCHREIBEN — Teil 1: Forumsbeitrag / Blogbeitrag
+ *   🗣️ Sprechen Teil 1
+ *   ✍️ Schreiben Teil 1
  *
- * Day 02 has a strong production focus.
+ * SECONDARY SKILLS
  *
- * The learner moves from:
+ *   vocabulary
+ *   grammar-in-use
+ *   connectors
+ *   argumentation
+ *   fluency
+ *   pronunciation
+ *   cohesion
  *
- *   understanding a model
+ *
+ * PEDAGOGICAL PURPOSE
+ *
+ * Day 02 moves the learner from:
+ *
+ *   understanding
  *        ↓
- *   identifying its structure
+ *   guided production
  *        ↓
- *   collecting language
+ *   independent production
  *        ↓
- *   controlled reconstruction
- *        ↓
- *   independent writing
- *        ↓
- *   independent speaking
- *        ↓
- *   voice-note submission
- *        ↓
- *   feedback
- *        ↓
- *   repetition
+ *   spontaneous production
  *
- * IMPORTANT:
  *
- * This lesson is NOT intended to make the learner memorise
- * one presentation word-for-word.
+ * IMPORTANT
  *
- * The purpose is to teach a reusable presentation architecture
- * that can later be transferred to completely different topics.
+ * The learner does not memorize a presentation.
  *
- * Goethe B2 Sprechen Teil 1:
+ * The learner learns a reusable communication architecture.
  *
- *   - approximately 4 minutes
- *   - introduction
- *   - main part
- *   - conclusion
- *   - presentation followed by questions
+ * Day 01 diagnostic evidence is used to adapt:
  *
- * Prüfi additionally breaks the presentation into teachable
- * functional blocks so the learner understands HOW to build
- * a presentation rather than memorising one script.
+ *   - grammar support
+ *   - vocabulary support
+ *   - speaking scaffolding
+ *   - writing scaffolding
+ *   - task difficulty
+ *
+ *
+ * STRUCTURAL RULE
+ *
+ * Teaching/message blocks do NOT require learner responses.
+ *
+ * Actual learner exercises MUST contain:
+ *
+ *   id
+ *   type
+ *   response
+ *
+ * Objective questions SHOULD contain:
+ *
+ *   correctAnswer
+ *
+ * This file is intentionally compatible with the PRÜFI
+ * runtime / response / assessment architecture.
  */
-
 
 export const day02 = {
 
-  id: "b2-day-02",
+  /* ============================================================
+   * ID
+   * ============================================================
+   */
+
+  id:
+    "b2-day-02",
 
 
   /* ============================================================
@@ -66,51 +85,64 @@ export const day02 = {
 
   meta: {
 
-    day: 2,
+    day:
+      2,
 
-    levelTarget: "B2",
+    levelTarget:
+      "B2",
 
-    topic: "Klimawandel",
+    topic:
+      "Klimawandel",
 
-    englishTopic: "Climate Change",
+    englishTopic:
+      "Climate Change",
+
+    previousDay:
+      "b2-day-01",
 
     skills: [
+
       "sprechen",
+
       "schreiben",
+
       "vocabulary",
+
       "grammar-in-use",
+
       "argumentation",
-      "presentation",
-      "voice-practice",
+
+      "fluency",
+
+      "pronunciation",
+
+      "cohesion",
     ],
 
     examModules: [
+
       "Goethe B2 Sprechen Teil 1",
+
       "Goethe B2 Schreiben Teil 1",
     ],
 
-    estimatedMinutes: 100,
+    estimatedMinutes:
+      75,
 
     difficulty:
       "B2",
 
-    previousDay:
-      "Umweltverschmutzung",
-
     pedagogicalPrinciple:
-      "Teach the learner a reusable production framework before demanding independent production.",
+      "Teach reusable production structures through short guided interactions before independent production.",
 
     coreGoal:
-      "The learner should be able to construct and deliver a structured B2 presentation and a related written forum contribution without copying the model.",
+      "The learner can organize and produce a B2-level presentation and written forum contribution on climate change.",
 
     transferGoal:
-      "The learner should be able to reuse the presentation and writing architecture with a new topic.",
+      "The learner can reuse the same communication architecture with a new topic.",
 
-    progressionGoal: [
-      "Move from recognition to controlled production.",
-      "Move from controlled production to spontaneous production.",
-      "Collect evidence for speaking, writing and spoken automaticity.",
-    ],
+    exercisePrinciple:
+      "Use a small number of high-value exercises rather than exhausting the learner with repetitive tasks.",
   },
 
 
@@ -121,162 +153,183 @@ export const day02 = {
 
   welcome: {
 
-    type: "message",
+    type:
+      "message",
+
+    title:
+      "Willkommen zu Tag 2",
 
     message: `
 Willkommen zu Tag 2 von Prüfi! 👋
 
-Heute verlassen wir den Bereich des reinen Verstehens
-und beginnen mit der aktiven Sprachproduktion.
+Gestern haben wir deinen aktuellen Sprachstand kennengelernt.
 
-Unser heutiges Thema ist:
+Heute beginnen wir mit aktiver Sprachproduktion.
+
+Unser Thema ist:
 
 🌍 KLIMAWANDEL
 
-Heute trainieren wir zwei wichtige B2-Prüfungsbereiche:
+Heute trainieren wir:
 
-🗣️ SPRECHEN
-✍️ SCHREIBEN
+🗣️ Sprechen Teil 1
+✍️ Schreiben Teil 1
 
-Dabei geht es nicht nur darum, gute Sätze zu kennen.
+Dabei lernst du nicht einfach einen Text auswendig.
 
-Du sollst lernen, wie du deine Gedanken:
+Du lernst eine Struktur, mit der du auch über andere Themen
+sprechen und schreiben kannst.
 
-• strukturierst,
-• miteinander verbindest,
-• begründest,
-• vergleichst,
-• Vor- und Nachteile erklärst,
-• deine Meinung ausdrückst
-• und am Ende überzeugend zusammenfasst.
+Am Ende wirst du selbstständig einen kurzen B2-Vortrag
+halten und einen Forumsbeitrag schreiben.
 
-Das Wichtigste heute:
-
-Du sollst nicht eine einzige Präsentation auswendig lernen.
-
-Du sollst ein System lernen, mit dem du viele verschiedene
-B2-Themen bearbeiten kannst.
-
-Am Ende wirst du:
-
-1. eine Modellpräsentation analysieren,
-2. ihre Bausteine kennenlernen,
-3. verschiedene Formulierungen für jeden Baustein sammeln,
-4. deine eigene Präsentation schreiben,
-5. sie sprechen,
-6. eine Sprachnachricht aufnehmen
-7. und anschließend gezieltes Feedback von Prüfi bekommen.
-
-Bereit?
-
-Dann beginnen wir.
-`
+Los geht's!
+`,
   },
 
 
   /* ============================================================
-   * BLOCK 1 — GOETHE EXAM ORIENTATION
+   * BLOCK 1 — DIAGNOSTIC INPUT
    * ============================================================
+   *
+   * This is metadata for the adaptive layer.
+   *
+   * It is NOT a learner exercise.
    */
 
-  examOrientation: {
+  diagnosticInput: {
 
-    type: "teaching",
+    type:
+      "instruction",
 
     title:
-      "Was ist Sprechen Teil 1?",
+      "Dein persönlicher Lernweg",
 
-    message: `
-Bevor wir mit unserem Thema beginnen, schauen wir uns kurz
-die Prüfungsaufgabe an.
+    source:
+      "learnerState.b2-day-01",
 
-Im Goethe-Zertifikat B2 besteht Sprechen Teil 1 aus einem
-kurzen Vortrag.
+    use: [
 
-Du hast ungefähr vier Minuten für deinen Vortrag.
+      "grammarGaps",
 
-Du bekommst ein Thema mit bestimmten Punkten, die du
-bearbeiten sollst.
+      "validatedGrammarStrength",
 
-Danach stellen dir die anderen Teilnehmenden bzw. die
-Prüfenden Fragen zu deinem Vortrag.
+      "readingPerformance",
 
-Für deinen Vortrag brauchst du deshalb drei große Bereiche:
+      "listeningPerformance",
 
-1. EINLEITUNG
-2. HAUPTTEIL
-3. SCHLUSS
+      "writingPerformance",
 
-Aber wir werden diese drei Bereiche für das Lernen noch
-genauer aufteilen.
+      "speakingPerformance",
 
-Unser Prüfi-System arbeitet heute mit fünf Bausteinen:
+      "vocabularyGaps",
+    ],
 
-① Allgemeine Einleitung
-② Thematische Einleitung
-③ Möglichkeiten / Aspekte
-④ Vorteile, Nachteile und Bewertung
-⑤ Schluss
+    adaptationRules: [
 
-Diese fünf Bausteine helfen dir dabei, auch unter
-Prüfungsstress den Überblick zu behalten.
+      {
+        condition:
+          "grammar weakness detected",
 
-Wichtig:
+        action:
+          "Increase grammar scaffolding during production tasks.",
+      },
 
-Du sollst in der echten Prüfung NICHT einfach einen
-auswendig gelernten Text aufsagen.
+      {
+        condition:
+          "connector weakness detected",
 
-Du sollst frei sprechen und deine Stichpunkte als Hilfe
-verwenden.
+        action:
+          "Prioritize connector practice during speaking and writing.",
+      },
 
-Deshalb trainieren wir heute verschiedene Formulierungen
-für dieselbe Funktion.
-`
+      {
+        condition:
+          "vocabulary weakness detected",
+
+        action:
+          "Provide contextual vocabulary support before production.",
+      },
+
+      {
+        condition:
+          "speaking weakness detected",
+
+        action:
+          "Use shorter spoken responses before the full presentation.",
+      },
+
+      {
+        condition:
+          "writing weakness detected",
+
+        action:
+          "Increase writing structure scaffolding.",
+      },
+
+      {
+        condition:
+          "learner performed strongly",
+
+        action:
+          "Reduce scaffolding and increase independent production.",
+      },
+    ],
   },
 
 
   /* ============================================================
-   * BLOCK 2 — THE GOETHE TASK
+   * BLOCK 2 — HOOK
    * ============================================================
    */
 
-  speakingTask: {
+  hook: {
 
-    type: "exam-task",
+    id:
+      "day02-hook",
+
+    type:
+      "conversation",
 
     title:
-      "Goethe B2 Sprechen Teil 1 — Klimawandel",
+      "Eine kleine Frage zum Einstieg",
 
-    task: `
-Sie nehmen an einem Seminar teil und sollen dort einen
-kurzen Vortrag halten.
+    content: `
+Stell dir vor:
 
-Thema:
+Du bist in einem Café.
 
-KLIMAWANDEL
+Eine Freundin sagt:
 
-Sprechen Sie über verschiedene Möglichkeiten bzw.
-Maßnahmen gegen den Klimawandel.
+„Ich glaube, Klimawandel ist vor allem ein Problem
+für zukünftige Generationen.“
 
-Gehen Sie dabei auf folgende Punkte ein:
-
-• Beschreiben Sie mehrere Möglichkeiten.
-• Nennen Sie Vorteile und Nachteile.
-• Bewerten Sie die Möglichkeiten.
-• Beschreiben Sie eine Möglichkeit genauer.
-• Sagen Sie Ihre Meinung dazu.
+Was würdest du spontan antworten?
 `,
 
-    examInstruction: `
-Bereiten Sie sich auf einen Vortrag von ungefähr vier Minuten vor.
+    response: {
 
-Machen Sie sich während der Vorbereitungszeit nur
-Stichpunkte.
+      type:
+        "text",
 
-Versuchen Sie später frei zu sprechen.
+      required:
+        true,
+    },
 
-Lesen Sie den Vortrag nicht einfach ab.
-`
+    maximumSentences:
+      3,
+
+    assessment: {
+
+      signals: [
+
+        "spontaneous_language",
+
+        "opinion_expression",
+
+        "vocabulary_retrieval",
+      ],
+    },
   },
 
 
@@ -287,1931 +340,1364 @@ Lesen Sie den Vortrag nicht einfach ab.
 
   modelPresentation: {
 
-    type: "model",
+    type:
+      "teaching",
 
     title:
-      "Modellpräsentation — Klimawandel",
+      "Wie klingt ein B2-Vortrag?",
 
-    targetDuration:
-      "ca. 4 Minuten",
+    audio: {
 
-    script: `
+      source:
+        "content/day-02/climate-change-model",
 
-[1 — ALLGEMEINE EINLEITUNG]
+      playback: {
 
-Guten Tag zusammen.
+        allowReplay:
+          true,
 
-Heute möchte ich über ein Thema sprechen, das uns alle
-betrifft und in den letzten Jahren immer wichtiger geworden ist.
+        allowPause:
+          true,
 
-Ich habe mich für dieses Thema entschieden, weil es nicht nur
-für die Politik und die Wirtschaft relevant ist, sondern auch
-unseren Alltag direkt beeinflusst.
+        showTranscriptAfterFirstListen:
+          true,
+      },
+    },
 
+    transcript: `
+Klimawandel ist heute eines der wichtigsten Umweltprobleme
+weltweit.
 
-[2 — THEMATISCHE EINLEITUNG]
+Meiner Meinung nach betrifft der Klimawandel nicht nur
+Regierungen und große Unternehmen, sondern auch unseren
+Alltag.
 
-Mein Thema lautet Klimawandel.
+Eine Möglichkeit, etwas zu verändern, besteht darin,
+weniger Energie zu verbrauchen. Man könnte beispielsweise
+öffentliche Verkehrsmittel benutzen oder häufiger mit dem
+Fahrrad fahren.
 
-Wenn man heute über die Zukunft unserer Gesellschaft spricht,
-kommt man an diesem Thema kaum vorbei.
+Ein Vorteil solcher Maßnahmen ist, dass dadurch weniger
+CO₂ ausgestoßen wird. Außerdem können sie langfristig
+Kosten sparen.
 
-Steigende Temperaturen, extreme Wetterereignisse und die
-Veränderung unserer natürlichen Lebensgrundlagen zeigen,
-dass der Klimawandel keine weit entfernte Zukunftsfrage mehr ist.
+Allerdings gibt es auch Nachteile. Nicht überall sind
+öffentliche Verkehrsmittel gut ausgebaut, und nicht jeder
+Mensch kann problemlos auf das Auto verzichten.
 
-Deshalb stellt sich die Frage:
+Ich persönlich halte deshalb eine Kombination aus
+persönlichem Verhalten und politischen Maßnahmen für
+sinnvoll.
 
-Was können wir eigentlich tun, um den Klimawandel zu
-begrenzen?
+Zusammenfassend würde ich sagen, dass jeder einen Beitrag
+leisten kann, aber auch Politik und Unternehmen Verantwortung
+übernehmen müssen.
+`,
 
+    learnerFocus: [
 
-[3 — MÖGLICHKEITEN]
+      "Einleitung",
 
-Meiner Meinung nach gibt es verschiedene Möglichkeiten,
-wie wir den Klimaschutz im Alltag und in der Gesellschaft
-verbessern können.
+      "Möglichkeiten",
 
-Eine Möglichkeit besteht darin, häufiger öffentliche
-Verkehrsmittel zu benutzen oder mit dem Fahrrad zu fahren.
+      "Vorteil",
 
-Eine zweite Möglichkeit wäre, weniger Energie zu verbrauchen,
-zum Beispiel indem man Strom spart, weniger heizt und
-energieeffiziente Geräte verwendet.
+      "Nachteil",
 
-Eine weitere Möglichkeit besteht darin, bewusster zu
-konsumieren. Dazu gehört beispielsweise, weniger
-wegzuwerfen, regionale Produkte zu kaufen und Produkte
-länger zu benutzen.
+      "persönliche Meinung",
 
-
-[4 — VORTEILE, NACHTEILE UND BEWERTUNG]
-
-Diese Möglichkeiten haben sowohl Vorteile als auch Nachteile.
-
-Ein großer Vorteil des öffentlichen Nahverkehrs ist, dass
-dadurch weniger Autos auf den Straßen unterwegs sind und
-somit weniger CO₂ ausgestoßen wird.
-
-Allerdings gibt es auch Nachteile. In manchen Regionen sind
-öffentliche Verkehrsmittel nicht zuverlässig oder nicht
-ausreichend vorhanden. Außerdem können Fahrten mit Bus
-und Bahn manchmal länger dauern.
-
-Auch Energiesparen hat viele Vorteile. Man schützt nicht nur
-das Klima, sondern kann gleichzeitig die eigenen Energiekosten
-senken.
-
-Auf der anderen Seite braucht es manchmal Zeit und Geld,
-um beispielsweise alte Geräte durch energieeffiziente Geräte
-zu ersetzen.
-
-Beim Konsum ist es ähnlich. Bewusster Konsum kann die Umwelt
-entlasten und langfristig Ressourcen sparen. Allerdings ist es
-nicht immer einfach, im Alltag konsequent darauf zu achten.
-
-
-[5 — EINE MÖGLICHKEIT GENAUER + MEINE MEINUNG]
-
-Ich persönlich halte die Nutzung öffentlicher Verkehrsmittel
-und des Fahrrads für eine besonders sinnvolle Möglichkeit.
-
-Der Grund dafür ist, dass diese Maßnahme relativ einfach in
-den Alltag integriert werden kann.
-
-Natürlich ist das nicht für jeden Menschen gleich gut möglich.
-Wer auf dem Land lebt oder weit von seinem Arbeitsplatz
-entfernt wohnt, ist teilweise auf ein Auto angewiesen.
-
-Trotzdem bin ich der Auffassung, dass wir dort, wo es möglich
-ist, häufiger auf das Auto verzichten sollten.
-
-Aus meiner Sicht ist Klimaschutz keine Aufgabe, die nur die
-Politik oder große Unternehmen betrifft.
-
-Auch jeder Einzelne kann einen Beitrag leisten.
-
-
-[6 — SCHLUSS]
-
-Zusammenfassend lässt sich sagen, dass es verschiedene
-Möglichkeiten gibt, den Klimawandel zu bekämpfen.
-
-Keine einzelne Maßnahme wird das Problem allein lösen.
-
-Entscheidend ist vielmehr, dass Politik, Unternehmen und
-Privatpersonen gemeinsam handeln.
-
-Ich bin davon überzeugt, dass auch kleine Veränderungen im
-Alltag langfristig eine große Wirkung haben können.
-
-Damit bin ich am Ende meines Vortrags.
-
-Vielen Dank für Ihre Aufmerksamkeit.
-`
+      "Schluss",
+    ],
   },
 
 
   /* ============================================================
-   * BLOCK 4 — MODEL ANALYSIS
+   * BLOCK 4 — STRUCTURE RECOGNITION
+   * ============================================================
+   */
+
+  structureRecognition: {
+
+    id:
+      "day02-structure-recognition",
+
+    type:
+      "choice",
+
+    title:
+      "Erkenne die Struktur",
+
+    instruction: `
+Welche Struktur passt zu einem guten B2-Vortrag?
+`,
+
+    options: [
+
+      "Einleitung → Möglichkeiten → Vorteil → Nachteil → Meinung → Schluss",
+
+      "Meinung → Schluss → Einleitung → Beispiel",
+
+      "Nur Meinung und Schluss",
+
+      "Einleitung → Schluss",
+    ],
+
+    correctAnswer:
+      "Einleitung → Möglichkeiten → Vorteil → Nachteil → Meinung → Schluss",
+
+    response: {
+
+      type:
+        "choice",
+
+      required:
+        true,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "presentation_structure",
+
+        "comprehension",
+      ],
+    },
+  },
+
+
+  /* ============================================================
+   * BLOCK 5 — PRESENTATION ARCHITECTURE
    * ============================================================
    */
 
   presentationStructure: {
 
-    type: "analysis",
+    type:
+      "teaching",
 
-    instruction: `
-Prüfi zerlegt jetzt die Präsentation.
+    title:
+      "Die B2-Vortragsstruktur",
 
-Lies jeweils einen Abschnitt.
-
-Versuche zuerst selbst zu erkennen:
-
-• Welche Funktion hat dieser Abschnitt?
-• Warum steht er an dieser Stelle?
-• Welche Informationen gibt er dem Zuhörer?
-• Welche Formulierungen könnte man austauschen?
-`,
-
-    sections: [
+    structure: [
 
       {
-        id: "generic-opening",
+        id:
+          "introduction",
 
-        number: 1,
-
-        title:
-          "Allgemeine Einleitung",
+        label:
+          "Einleitung",
 
         purpose:
-          "Die Präsentation eröffnen und das Thema allgemein einführen.",
-
-        model:
-
-          "Guten Tag zusammen. Heute möchte ich über ein Thema sprechen, das uns alle betrifft und in den letzten Jahren immer wichtiger geworden ist.",
-
-        explanation: `
-Diese Einleitung ist noch nicht sehr spezifisch.
-
-Sie könnte zu sehr vielen B2-Themen passen.
-
-Genau das macht sie nützlich.
-
-Du brauchst in der Prüfung nicht jedes Mal eine völlig
-neue Einleitung zu erfinden.
-
-Du kannst eine allgemeine Struktur vorbereiten und sie
-anschließend an das konkrete Thema anpassen.
-`,
-
-        alternatives: [
-
-          "Guten Tag zusammen. Heute möchte ich über ein Thema sprechen, das in unserer heutigen Gesellschaft eine wichtige Rolle spielt.",
-
-          "Hallo zusammen. In meinem heutigen Vortrag geht es um ein Thema, das heutzutage immer mehr an Bedeutung gewinnt.",
-
-          "Guten Tag. Ich möchte heute ein Thema vorstellen, über das in unserer Gesellschaft häufig diskutiert wird.",
-
-          "Heute möchte ich mich mit einem Thema beschäftigen, das sowohl unseren Alltag als auch unsere Zukunft betrifft.",
-
-          "Mein heutiger Vortrag beschäftigt sich mit einem Thema, das aus unserem modernen Leben kaum noch wegzudenken ist.",
-
-          "Ich möchte heute über ein Thema sprechen, das meiner Meinung nach für unsere Gesellschaft von großer Bedeutung ist.",
-
-          "In meinem heutigen Vortrag möchte ich ein Thema näher betrachten, das uns alle in unterschiedlicher Weise betrifft.",
-
-          "Heute geht es in meinem Vortrag um ein aktuelles Thema, das sowohl Chancen als auch Herausforderungen mit sich bringt.",
-        ],
-
-        learnerTask: `
-Welche dieser Einleitungen gefällt dir am besten?
-
-Wähle zwei aus und erkläre kurz, warum.
-`
+          "Thema vorstellen.",
       },
 
-
       {
-        id: "topic-introduction",
+        id:
+          "possibilities",
 
-        number: 2,
-
-        title:
-          "Thematische Einleitung",
+        label:
+          "Möglichkeiten",
 
         purpose:
-          "Das allgemeine Thema konkret benennen und seine Relevanz erklären.",
-
-        model:
-
-          "Mein Thema lautet Klimawandel. Wenn man heute über die Zukunft unserer Gesellschaft spricht, kommt man an diesem Thema kaum vorbei.",
-
-        explanation: `
-Jetzt wird die Einleitung konkreter.
-
-Der erste Abschnitt könnte fast zu jedem Thema passen.
-
-Hier muss der Vortrag deutlich auf das konkrete Thema
-Klimawandel eingehen.
-
-Eine gute thematische Einleitung kann:
-
-• das Thema definieren,
-• seine Aktualität nennen,
-• seine Bedeutung erklären,
-• eine Frage aufwerfen
-• oder zu den Möglichkeiten überleiten.
-`,
-
-        alternatives: [
-
-          "Mein heutiges Thema ist der Klimawandel, der inzwischen zu den größten Herausforderungen unserer Zeit gehört.",
-
-          "Heute möchte ich über den Klimawandel sprechen, weil dieses Thema sowohl unsere Gegenwart als auch unsere Zukunft betrifft.",
-
-          "Der Klimawandel ist heutzutage ein viel diskutiertes Thema, weil seine Auswirkungen immer deutlicher zu spüren sind.",
-
-          "Wenn wir über die Zukunft unseres Planeten sprechen, spielt der Klimawandel eine zentrale Rolle.",
-
-          "Der Klimawandel betrifft nicht nur die Umwelt, sondern auch Wirtschaft, Politik und unseren persönlichen Alltag.",
-
-          "In den vergangenen Jahren ist der Klimawandel immer stärker in den Mittelpunkt der öffentlichen Diskussion gerückt.",
-
-          "Extreme Wetterereignisse und steigende Temperaturen zeigen, dass der Klimawandel längst keine rein theoretische Frage mehr ist.",
-
-          "Deshalb stellt sich für mich die Frage, welche Möglichkeiten wir haben, dieser Entwicklung entgegenzuwirken.",
-        ],
-
-        learnerTask: `
-Wähle eine andere thematische Einleitung als die aus
-der Modellpräsentation.
-
-Schreibe sie für dein eigenes Manuskript auf.
-`
+          "Mehrere Möglichkeiten nennen.",
       },
 
-
       {
-        id: "possibilities",
+        id:
+          "advantage",
 
-        number: 3,
-
-        title:
-          "Möglichkeiten / Maßnahmen",
+        label:
+          "Vorteil",
 
         purpose:
-          "Mehrere Möglichkeiten nennen und sinnvoll strukturieren.",
-
-        model:
-
-          "Eine Möglichkeit besteht darin, häufiger öffentliche Verkehrsmittel zu benutzen oder mit dem Fahrrad zu fahren. Eine zweite Möglichkeit wäre, weniger Energie zu verbrauchen. Eine weitere Möglichkeit besteht darin, bewusster zu konsumieren.",
-
-        explanation: `
-Im Goethe-Teil-1-Vortrag musst du die geforderten Aspekte
-klar bearbeiten.
-
-Deshalb solltest du nicht einfach drei Ideen ohne Verbindung
-aneinanderreihen.
-
-Nutze sprachliche Signale.
-
-Beispielsweise:
-
-• eine Möglichkeit besteht darin ...
-• eine weitere Möglichkeit wäre ...
-• außerdem ...
-• darüber hinaus ...
-• eine andere Maßnahme wäre ...
-• nicht zuletzt ...
-`,
-
-        alternatives: [
-
-          "Eine Möglichkeit besteht darin, ...",
-
-          "Eine weitere Möglichkeit wäre, ...",
-
-          "Darüber hinaus könnte man ...",
-
-          "Eine andere Maßnahme wäre, ...",
-
-          "Außerdem besteht die Möglichkeit, ...",
-
-          "Nicht zuletzt könnte man ...",
-
-          "Man könnte beispielsweise ...",
-
-          "Eine besonders interessante Möglichkeit wäre ...",
-
-          "Zu den wichtigsten Maßnahmen gehört meiner Meinung nach ...",
-
-          "Es gibt verschiedene Ansätze. Dazu gehört unter anderem ...",
-        ],
-
-        climateChangePossibilities: [
-
-          "öffentliche Verkehrsmittel benutzen",
-
-          "mehr Fahrrad fahren",
-
-          "Energie sparen",
-
-          "weniger Fleisch konsumieren",
-
-          "weniger Produkte wegwerfen",
-
-          "regionale Produkte kaufen",
-
-          "erneuerbare Energien nutzen",
-
-          "weniger fliegen",
-
-          "Gebäude energieeffizienter machen",
-
-          "Plastik und Einwegprodukte reduzieren",
-
-          "mehr Bäume pflanzen",
-
-          "Unternehmen stärker zum Klimaschutz verpflichten",
-        ],
-
-        learnerTask: `
-Wähle drei Möglichkeiten aus.
-
-Verbinde jede Möglichkeit mit einer anderen
-Einleitungsformulierung.
-
-Verwende nicht dreimal:
-
-"Eine Möglichkeit ist ..."
-`
+          "Eine Möglichkeit genauer erklären.",
       },
 
-
       {
-        id: "advantages-disadvantages",
+        id:
+          "disadvantage",
 
-        number: 4,
-
-        title:
-          "Vorteile, Nachteile und Bewertung",
+        label:
+          "Nachteil",
 
         purpose:
-          "Argumente entwickeln und Möglichkeiten bewerten.",
-
-        explanation: `
-Auf B2 reicht es nicht, nur zu sagen:
-
-"Das ist gut."
-
-Du musst erklären:
-
-WARUM?
-
-Ein gutes Argument besteht deshalb häufig aus:
-
-Aussage
-+
-Begründung
-+
-möglicherweise Beispiel oder Folge.
-
-Beispiel:
-
-Ein großer Vorteil des Fahrrads ist, dass es
-umweltfreundlich ist.
-
-Warum?
-
-Weil dabei keine direkten CO₂-Emissionen entstehen.
-
-Noch stärker:
-
-Ein großer Vorteil des Fahrrads ist, dass es
-umweltfreundlich ist, weil dadurch viele kurze
-Autofahrten vermieden werden können.
-`,
-
-        advantageStarters: [
-
-          "Ein großer Vorteil ist, dass ...",
-
-          "Ein wesentlicher Vorteil besteht darin, dass ...",
-
-          "Dafür spricht vor allem, dass ...",
-
-          "Ein weiterer Vorteil ist ...",
-
-          "Besonders positiv finde ich, dass ...",
-
-          "Ein wichtiger Pluspunkt ist, dass ...",
-
-          "Nicht zu unterschätzen ist außerdem, dass ...",
-
-          "Ein weiterer Aspekt, der dafür spricht, ist ...",
-        ],
-
-        disadvantageStarters: [
-
-          "Allerdings gibt es auch einige Nachteile.",
-
-          "Auf der anderen Seite darf man nicht vergessen, dass ...",
-
-          "Ein Nachteil besteht darin, dass ...",
-
-          "Dagegen spricht, dass ...",
-
-          "Problematisch kann jedoch sein, dass ...",
-
-          "Ein weiterer Nachteil ist ...",
-
-          "Kritisch sehe ich vor allem, dass ...",
-
-          "Natürlich gibt es auch eine andere Seite.",
-        ],
-
-        evaluationStarters: [
-
-          "Meiner Meinung nach überwiegen jedoch die Vorteile.",
-
-          "Insgesamt halte ich diese Möglichkeit für sinnvoll.",
-
-          "Für mich sind die Vorteile größer als die Nachteile.",
-
-          "Trotz dieser Nachteile halte ich diese Lösung für sinnvoll.",
-
-          "Ob diese Möglichkeit sinnvoll ist, hängt stark von der jeweiligen Situation ab.",
-
-          "Ich persönlich würde diese Möglichkeit bevorzugen, weil ...",
-
-          "Aus meiner Sicht ist diese Maßnahme besonders effektiv, weil ...",
-        ],
-
-        learnerTask: `
-Wähle zwei Möglichkeiten aus deiner Liste.
-
-Nenne für jede:
-
-• einen Vorteil
-• einen Nachteil
-• deine Bewertung
-
-Versuche, unterschiedliche Formulierungen zu verwenden.
-`
+          "Eine Schwierigkeit oder Gegenposition zeigen.",
       },
 
-
       {
-        id: "specific-option",
+        id:
+          "opinion",
 
-        number: 5,
-
-        title:
-          "Eine Möglichkeit genauer beschreiben",
+        label:
+          "Eigene Meinung",
 
         purpose:
-          "Eine ausgewählte Möglichkeit detaillierter erklären.",
-
-        explanation: `
-Im Goethe-Format kann verlangt werden, eine Möglichkeit
-genauer zu beschreiben.
-
-Hier solltest du nicht einfach den gleichen Satz wiederholen.
-
-Du kannst erklären:
-
-• wie die Möglichkeit funktioniert,
-• warum sie sinnvoll ist,
-• für wen sie geeignet ist,
-• welche Probleme entstehen können,
-• und warum du sie bevorzugst oder nicht bevorzugst.
-`,
-
-        starters: [
-
-          "Auf eine Möglichkeit möchte ich nun genauer eingehen.",
-
-          "Eine dieser Möglichkeiten möchte ich etwas genauer beschreiben.",
-
-          "Besonders interessant finde ich dabei ...",
-
-          "Ich möchte an dieser Stelle näher auf ... eingehen.",
-
-          "Von den genannten Möglichkeiten halte ich ... für besonders interessant.",
-
-          "Lassen Sie mich eine dieser Möglichkeiten etwas genauer betrachten.",
-        ],
-
-        learnerTask: `
-Wähle eine Möglichkeit.
-
-Erkläre sie in vier bis fünf Sätzen genauer.
-`
+          "Position klar formulieren.",
       },
 
-
       {
-        id: "conclusion",
+        id:
+          "conclusion",
 
-        number: 6,
-
-        title:
+        label:
           "Schluss",
 
         purpose:
-          "Die Präsentation abrunden und die eigene Position klar zusammenfassen.",
-
-        model:
-
-          "Zusammenfassend lässt sich sagen, dass es verschiedene Möglichkeiten gibt, den Klimawandel zu bekämpfen. Keine einzelne Maßnahme wird das Problem allein lösen. Entscheidend ist vielmehr, dass Politik, Unternehmen und Privatpersonen gemeinsam handeln.",
-
-        explanation: `
-Ein guter Schluss sollte nicht plötzlich aufhören.
-
-Er sollte dem Zuhörer zeigen:
-
-"Jetzt ist meine Präsentation abgeschlossen."
-
-Ein Schluss kann:
-
-• zusammenfassen,
-• die eigene Meinung wiederholen,
-• einen Ausblick geben,
-• eine Empfehlung formulieren
-• oder die Bedeutung des Themas hervorheben.
-`,
-
-        alternatives: [
-
-          "Zusammenfassend lässt sich sagen, dass ...",
-
-          "Abschließend möchte ich betonen, dass ...",
-
-          "Zum Schluss möchte ich noch einmal hervorheben, dass ...",
-
-          "Alles in allem bin ich der Meinung, dass ...",
-
-          "Aus meiner Sicht lässt sich abschließend sagen, dass ...",
-
-          "Zusammenfassend denke ich, dass ...",
-
-          "Abschließend möchte ich festhalten, dass ...",
-
-          "Zum Schluss bleibt für mich festzuhalten, dass ...",
-
-          "Damit komme ich zum Ende meines Vortrags.",
-
-          "Vielen Dank für Ihre Aufmerksamkeit.",
-        ],
-
-        learnerTask: `
-Wähle eine andere Schlussformulierung als die
-aus der Modellpräsentation.
-
-Schreibe deinen eigenen Schluss.
-`
+          "Gedanken zusammenführen.",
       },
     ],
+
+    principle:
+      "The learner should understand the function of each block rather than memorize fixed sentences.",
   },
 
 
   /* ============================================================
-   * BLOCK 5 — LANGUAGE BANK
+   * BLOCK 6 — LANGUAGE TOOLKIT
    * ============================================================
    */
 
-  speakingLanguageBank: {
+  languageToolkit: {
 
-    type: "reference",
+    type:
+      "teaching",
 
     title:
-      "B2 Präsentationssprache",
+      "Werkzeuge für deinen Vortrag",
 
-    opening: [
+    categories: {
 
-      "Heute möchte ich über ... sprechen.",
+      introduction: [
 
-      "In meinem heutigen Vortrag geht es um ...",
+        "Heute möchte ich über ... sprechen.",
 
-      "Ich möchte mich heute mit dem Thema ... beschäftigen.",
+        "Das Thema ... spielt heute eine wichtige Rolle.",
 
-      "Mein heutiger Vortrag beschäftigt sich mit ...",
+        "Ich möchte zunächst einige Möglichkeiten vorstellen.",
+      ],
 
-      "Heute geht es um ein Thema, das ...",
+      possibilities: [
 
-      "Ich möchte heute ein Thema vorstellen, das ...",
-    ],
+        "Eine Möglichkeit besteht darin, ...",
 
-    introducingTopic: [
+        "Eine weitere Möglichkeit wäre, ...",
 
-      "Das Thema ist heutzutage besonders relevant, weil ...",
+        "Außerdem könnte man ...",
+      ],
 
-      "Dieses Thema gewinnt zunehmend an Bedeutung, weil ...",
+      advantages: [
 
-      "Wenn man über ... spricht, darf man nicht vergessen, dass ...",
+        "Ein Vorteil davon ist, dass ...",
 
-      "Das Thema betrifft sowohl ... als auch ...",
+        "Dadurch kann man ...",
 
-      "In den vergangenen Jahren hat dieses Thema an Bedeutung gewonnen.",
-    ],
+        "Das hat den Vorteil, dass ...",
+      ],
 
-    listing: [
+      disadvantages: [
 
-      "Es gibt verschiedene Möglichkeiten, ...",
+        "Allerdings gibt es auch Nachteile.",
 
-      "Eine Möglichkeit besteht darin, ...",
+        "Ein Problem besteht darin, dass ...",
 
-      "Eine weitere Möglichkeit wäre, ...",
+        "Dagegen spricht, dass ...",
+      ],
 
-      "Darüber hinaus könnte man ...",
+      opinion: [
 
-      "Außerdem besteht die Möglichkeit, ...",
+        "Meiner Meinung nach ...",
 
-      "Nicht zuletzt sollte man ...",
+        "Ich persönlich halte ... für sinnvoll.",
 
-      "Eine weitere Maßnahme wäre ...",
-    ],
+        "Ich bin der Ansicht, dass ...",
+      ],
 
-    advantages: [
+      conclusion: [
 
-      "Ein großer Vorteil ist, dass ...",
+        "Zusammenfassend lässt sich sagen, dass ...",
 
-      "Ein wesentlicher Vorteil besteht darin, dass ...",
+        "Abschließend möchte ich betonen, dass ...",
+      ],
+    },
 
-      "Dafür spricht vor allem, dass ...",
-
-      "Ein weiterer Pluspunkt ist ...",
-
-      "Besonders positiv finde ich, dass ...",
-    ],
-
-    disadvantages: [
-
-      "Allerdings gibt es auch einige Nachteile.",
-
-      "Auf der anderen Seite ...",
-
-      "Dagegen spricht, dass ...",
-
-      "Ein Nachteil besteht darin, dass ...",
-
-      "Problematisch kann jedoch sein, dass ...",
-
-      "Kritisch sehe ich vor allem, dass ...",
-    ],
-
-    opinion: [
-
-      "Meiner Meinung nach ...",
-
-      "Meines Erachtens ...",
-
-      "Ich bin der Auffassung, dass ...",
-
-      "Ich vertrete die Ansicht, dass ...",
-
-      "Aus meiner Sicht ...",
-
-      "Ich persönlich halte ... für ...",
-
-      "Ich bin davon überzeugt, dass ...",
-    ],
-
-    conclusion: [
-
-      "Zusammenfassend lässt sich sagen, dass ...",
-
-      "Abschließend möchte ich betonen, dass ...",
-
-      "Zum Schluss möchte ich noch einmal hervorheben, dass ...",
-
-      "Alles in allem bin ich der Meinung, dass ...",
-
-      "Damit komme ich zum Ende meines Vortrags.",
-
-      "Vielen Dank für Ihre Aufmerksamkeit.",
-    ],
+    adaptiveGrammar:
+      "Prefer grammar structures identified as useful or weak in Day 01.",
   },
 
 
   /* ============================================================
-   * BLOCK 6 — MICRO GRAMMAR FOR THE PRESENTATION
-   * ============================================================
-   */
-
-  grammarInUse: {
-
-    type: "grammar",
-
-    title:
-      "Grammatik in der Präsentation",
-
-    objectives: [
-
-      "Nebensätze mit weil, obwohl, während und sodass",
-
-      "Konjunktiv II für Vorschläge und Möglichkeiten",
-
-      "Passiv zur Beschreibung gesellschaftlicher Maßnahmen",
-
-      "Modalverben zur Bewertung und Empfehlung",
-
-      "Konnektoren zur logischen Verbindung von Argumenten",
-
-      "Infinitiv mit zu",
-    ],
-
-    examples: [
-
-      {
-        target:
-          "weil",
-
-        example:
-          "Wir sollten weniger Auto fahren, weil dadurch weniger CO₂ ausgestoßen wird.",
-
-        task:
-          "Formuliere einen eigenen Satz mit weil zum Thema Klimawandel."
-      },
-
-      {
-        target:
-          "obwohl",
-
-        example:
-          "Obwohl öffentliche Verkehrsmittel Vorteile haben, sind sie nicht überall zuverlässig.",
-
-        task:
-          "Formuliere einen eigenen Satz mit obwohl."
-      },
-
-      {
-        target:
-          "Konjunktiv II",
-
-        example:
-          "Man könnte häufiger mit dem Fahrrad fahren.",
-
-        task:
-          "Formuliere zwei Vorschläge mit könnte."
-      },
-
-      {
-        target:
-          "Passiv",
-
-        example:
-          "In vielen Städten werden neue Fahrradwege gebaut.",
-
-        task:
-          "Bilde einen weiteren Passivsatz zum Klimaschutz."
-      },
-
-      {
-        target:
-          "Infinitiv mit zu",
-
-        example:
-          "Es ist wichtig, weniger Energie zu verbrauchen.",
-
-        task:
-          "Bilde einen Satz mit Es ist wichtig, ... zu ..."
-      },
-    ],
-  },
-
-
-  /* ============================================================
-   * BLOCK 7 — GUIDED SPEAKING PRACTICE
+   * BLOCK 7 — GUIDED SPEAKING
    * ============================================================
    */
 
   guidedSpeaking: {
 
-    type: "practice",
+    type:
+      "instruction",
 
     title:
-      "Vom Modell zur eigenen Präsentation",
+      "Baue deinen Vortrag Schritt für Schritt",
 
-    stages: [
-
-      {
-        id: "stage-1",
-
-        title:
-          "Bausteine erkennen",
-
-        task: `
-Ordne die folgenden Aussagen den fünf Bereichen zu:
-
-• Allgemeine Einleitung
-• Thematische Einleitung
-• Möglichkeiten
-• Vorteile/Nachteile
-• Schluss
-`,
-
-        purpose:
-          "Recognise presentation architecture.",
-      },
-
-
-      {
-        id: "stage-2",
-
-        title:
-          "Einleitung auswählen",
-
-        task: `
-Wähle:
-
-• eine allgemeine Einleitung
-• eine thematische Einleitung
-
-Verwende NICHT die beiden Formulierungen aus
-der Modellpräsentation.
-`,
-
-        purpose:
-          "Build controlled variation.",
-      },
-
-
-      {
-        id: "stage-3",
-
-        title:
-          "Möglichkeiten entwickeln",
-
-        task: `
-Nenne drei Maßnahmen gegen den Klimawandel.
-
-Verwende für jede Möglichkeit einen anderen
-sprachlichen Einstieg.
-`,
-
-        minimumIdeas:
-          3,
-
-        purpose:
-          "Develop structured idea generation.",
-      },
-
-
-      {
-        id: "stage-4",
-
-        title:
-          "Argumente entwickeln",
-
-        task: `
-Wähle zwei deiner Möglichkeiten.
-
-Für jede Möglichkeit:
-
-1. Vorteil
-2. Begründung
-3. Nachteil
-4. Begründung
-5. Bewertung
-`,
-
-        purpose:
-          "Move from claims to developed arguments.",
-      },
-
-
-      {
-        id: "stage-5",
-
-        title:
-          "Eine Möglichkeit genauer beschreiben",
-
-        task: `
-Wähle eine Möglichkeit.
-
-Sprich oder schreibe 4–5 Sätze darüber.
-
-Erkläre:
-
-• Was ist die Möglichkeit?
-• Wie funktioniert sie?
-• Warum ist sie sinnvoll?
-• Welche Grenzen gibt es?
-• Wie bewertest du sie?
-`,
-
-        purpose:
-          "Develop extended production.",
-      },
-
-
-      {
-        id: "stage-6",
-
-        title:
-          "Schluss formulieren",
-
-        task: `
-Wähle einen anderen Schlusssatz als in der
-Modellpräsentation.
-
-Formuliere einen persönlichen Schluss.
-`,
-
-        purpose:
-          "Build independent closure.",
-      },
-    ],
+    principle:
+      "The runtime may select individual production exercises according to learner state.",
   },
 
 
-  /* ============================================================
-   * BLOCK 8 — FIRST SPEAKING MANUSCRIPT
-   * ============================================================
-   */
+  guidedSpeakingIntroduction: {
 
-  speakingManuscript: {
+    id:
+      "day02-speaking-introduction",
 
-    type: "production",
-
-    title:
-      "Dein eigenes Manuskript",
-
-    instruction: `
-Jetzt erstellst du dein eigenes Manuskript zum Thema:
-
-KLIMAWANDEL
-
-Wichtig:
-
-Du darfst die Ideen aus der Modellpräsentation verwenden.
-
-Aber du sollst NICHT die Formulierungen der
-Modellpräsentation einfach kopieren.
-
-Wähle:
-
-① eine andere allgemeine Einleitung
-② eine andere thematische Einleitung
-③ drei eigene Möglichkeiten
-④ andere Vorteile und Nachteile
-⑤ eine Möglichkeit, die du genauer beschreibst
-⑥ einen anderen Schluss
-
-Dein Manuskript sollte ungefähr 4 Minuten Sprechzeit
-ermöglichen.
-
-Schreibe zunächst vollständig.
-
-Prüfi korrigiert anschließend:
-
-• Grammatik
-• Wortwahl
-• Satzverbindungen
-• B2-Ausdruck
-• Argumentationsstruktur
-• Wiederholungen
-• Natürlichkeit
-`,
-
-    requiredStructure: [
-
-      "allgemeine Einleitung",
-
-      "thematische Einleitung",
-
-      "Möglichkeiten",
-
-      "Vorteile",
-
-      "Nachteile",
-
-      "Bewertung",
-
-      "eine Möglichkeit genauer",
-
-      "eigene Meinung",
-
-      "Schluss",
-    ],
-
-    originalityRule:
-      "The learner must not copy the complete model presentation.",
-
-    assessment: {
-
-      content:
-        "Alle relevanten Punkte wurden behandelt.",
-
-      structure:
-        "Der Vortrag ist klar gegliedert.",
-
-      vocabulary:
-        "Passender und ausreichend vielfältiger B2-Wortschatz.",
-
-      grammar:
-        "B2-relevante Strukturen werden korrekt eingesetzt.",
-
-      cohesion:
-        "Ideen werden sinnvoll miteinander verbunden.",
-
-      independence:
-        "Der Lernende verwendet eigene Formulierungen.",
-    },
-  },
-
-
-  /* ============================================================
-   * BLOCK 9 — MANUSCRIPT REVIEW
-   * ============================================================
-   */
-
-  manuscriptReview: {
-
-    type: "feedback",
-
-    aiInstruction: `
-Wenn der Lernende sein Manuskript einreicht:
-
-1. Prüfe zuerst die Aufgabenabdeckung.
-
-2. Prüfe anschließend die Struktur.
-
-3. Prüfe dann Grammatik.
-
-4. Prüfe anschließend Wortschatz und Ausdruck.
-
-5. Prüfe Konnektoren und logische Verbindungen.
-
-6. Prüfe Wiederholungen.
-
-7. Prüfe, ob der Text realistisch in ungefähr
-   vier Minuten gesprochen werden kann.
-
-8. Unterscheide zwischen:
-   - Fehler
-   - verständlicher, aber unnatürlicher Ausdruck
-   - akzeptabler Alternative
-   - besonders guter B2-Formulierung
-
-9. Korrigiere nicht alles gleichzeitig.
-
-10. Gib dem Lernenden maximal fünf wichtigste
-    Verbesserungen für die erste Überarbeitung.
-
-11. Fordere anschließend eine verbesserte Version an.
-`,
-
-    feedbackFormat: {
-
-      strengths: true,
-
-      priorityCorrections: 5,
-
-      naturalAlternatives: true,
-
-      estimatedSpeakingTime: true,
-
-      taskCoverage: true,
-
-      revisedVersionRequired: true,
-    },
-  },
-
-
-  /* ============================================================
-   * BLOCK 10 — VOICE NOTE
-   * ============================================================
-   */
-
-  voicePractice: {
-
-    type: "audio-production",
+    type:
+      "speaking",
 
     title:
-      "Jetzt sprechen",
+      "Einleitung",
 
-    introduction: `
-Sehr gut.
+    instruction:
+      "Stelle das Thema Klimawandel in zwei Sätzen vor.",
 
-Jetzt kommt ein wichtiger Schritt.
+    response: {
 
-Eine gute schriftliche Präsentation bedeutet noch nicht,
-dass du sie automatisch gut sprechen kannst.
-
-Deshalb möchtest du jetzt deine Präsentation als
-Sprachnachricht aufnehmen.
-
-🎙️ Sprich ungefähr vier Minuten.
-
-Versuche:
-
-• nicht abzulesen,
-• natürlich zu sprechen,
-• Pausen zu machen,
-• deine Sätze miteinander zu verbinden,
-• nicht bei jedem kleinen Fehler stehenzubleiben.
-`,
-
-    submission: {
-
-      type: "voice-note",
+      type:
+        "voice",
 
       required:
         true,
-
-      targetDurationSeconds: {
-        min: 180,
-        max: 300,
-      },
-
-      preferredDurationSeconds:
-        240,
     },
 
-    aiEvaluation: {
+    target:
+      "introduction",
 
-      categories: [
+    assessment: {
 
-        "Aufgabenbewältigung",
+      signals: [
 
-        "Struktur",
+        "fluency",
 
-        "Flüssigkeit",
+        "grammar",
 
-        "Sprechtempo",
+        "vocabulary",
 
-        "Pausen",
-
-        "Grammatik",
-
-        "Wortschatz",
-
-        "Konnektoren",
-
-        "Natürlichkeit",
-
-        "Aussprache",
-
-        "Selbstkorrektur",
+        "spontaneity",
       ],
+    },
+  },
 
-      importantRule: `
-Do not treat every hesitation as an error.
 
-Distinguish:
+  guidedSpeakingPossibilities: {
 
-productive thinking pause
-from
-communication breakdown.
+    id:
+      "day02-speaking-possibilities",
 
-Do not interrupt the learner's fluency analysis
-with excessive correction.
-`,
+    type:
+      "speaking",
+
+    title:
+      "Möglichkeiten",
+
+    instruction:
+      "Nenne zwei Möglichkeiten, wie Menschen zum Klimaschutz beitragen können.",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    target:
+      "possibilities",
+
+    assessment: {
+
+      signals: [
+
+        "fluency",
+
+        "vocabulary",
+
+        "argumentation",
+      ],
+    },
+  },
+
+
+  guidedSpeakingAdvantage: {
+
+    id:
+      "day02-speaking-advantage",
+
+    type:
+      "speaking",
+
+    title:
+      "Vorteil",
+
+    instruction:
+      "Erkläre einen Vorteil einer dieser Möglichkeiten.",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    target:
+      "advantage",
+
+    assessment: {
+
+      signals: [
+
+        "grammar",
+
+        "cohesion",
+
+        "argumentation",
+      ],
+    },
+  },
+
+
+  guidedSpeakingDisadvantage: {
+
+    id:
+      "day02-speaking-disadvantage",
+
+    type:
+      "speaking",
+
+    title:
+      "Nachteil",
+
+    instruction:
+      "Nenne einen möglichen Nachteil oder ein Problem.",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    target:
+      "disadvantage",
+
+    assessment: {
+
+      signals: [
+
+        "argumentation",
+
+        "grammar",
+
+        "spontaneity",
+      ],
+    },
+  },
+
+
+  guidedSpeakingOpinion: {
+
+    id:
+      "day02-speaking-opinion",
+
+    type:
+      "speaking",
+
+    title:
+      "Eigene Meinung",
+
+    instruction:
+      "Sag jetzt deine persönliche Meinung dazu.",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    target:
+      "opinion",
+
+    assessment: {
+
+      signals: [
+
+        "opinion_expression",
+
+        "fluency",
+
+        "argumentation",
+      ],
     },
   },
 
 
   /* ============================================================
-   * BLOCK 11 — VOICE FEEDBACK
+   * BLOCK 8 — MINI DIALOGUE
    * ============================================================
    */
 
-  voiceFeedback: {
+  conversationalPractice: {
 
-    type: "feedback",
+    type:
+      "instruction",
+
+    title:
+      "Jetzt sprechen wir darüber",
+
+    principle:
+      "Keep each conversational turn short and reactive.",
+  },
+
+
+  dialogueQuestion1: {
+
+    id:
+      "day02-dialogue-1",
+
+    type:
+      "speaking",
+
+    title:
+      "Rückfrage 1",
+
+    instruction:
+      "Du hast gesagt, dass weniger Autofahren helfen könnte. Warum?",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "spontaneity",
+
+        "argumentation",
+
+        "grammar_in_use",
+      ],
+    },
+  },
+
+
+  dialogueQuestion2: {
+
+    id:
+      "day02-dialogue-2",
+
+    type:
+      "speaking",
+
+    title:
+      "Rückfrage 2",
+
+    instruction:
+      "Was könnte gegen diese Lösung sprechen?",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "interaction",
+
+        "argumentation",
+
+        "spontaneity",
+      ],
+    },
+  },
+
+
+  dialogueQuestion3: {
+
+    id:
+      "day02-dialogue-3",
+
+    type:
+      "speaking",
+
+    title:
+      "Rückfrage 3",
+
+    instruction:
+      "Was wäre deiner Meinung nach eine realistische Lösung?",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "interaction",
+
+        "opinion_expression",
+
+        "fluency",
+      ],
+    },
+  },
+
+
+  /* ============================================================
+   * BLOCK 9 — SPEAKING PREPARATION
+   * ============================================================
+   */
+
+  speakingPreparation: {
+
+    type:
+      "teaching",
+
+    title:
+      "Dein eigener Vortrag",
 
     instruction: `
-Nach der Sprachnachricht analysiert Prüfi zunächst
-die Gesamtleistung.
+Jetzt bereitest du deinen eigenen Vortrag vor.
 
-Danach gibt Prüfi:
+Thema:
 
-1. drei Stärken,
-2. maximal drei wichtige Verbesserungen,
-3. zwei konkrete Aussprache- oder Flüssigkeitstipps,
-4. eine besonders natürliche Formulierung,
-5. einen Bereich, den der Lernende erneut sprechen soll.
+„Was kann man gegen den Klimawandel tun?“
 
-Das Feedback soll motivierend, konkret und umsetzbar sein.
+Erstelle nur Stichpunkte.
 
-Keine lange Grammatikvorlesung.
+Kein vollständiges Manuskript.
+
+Deine Stichpunkte sollten enthalten:
+
+1. Einleitung
+2. zwei Möglichkeiten
+3. Vorteil
+4. Nachteil
+5. persönliche Meinung
+6. Schluss
 `,
 
-    outputStructure: {
+    preparationMinutes:
+      5,
+  },
 
-      strengths: 3,
 
-      priorityImprovements: 3,
+  speakingNotes: {
 
-      fluencyTips: 2,
+    id:
+      "day02-speaking-notes",
 
-      naturalExpression: 1,
+    type:
+      "writing",
 
-      retrySection: 1,
+    title:
+      "Meine Stichpunkte",
+
+    instruction:
+      "Schreibe deine Stichpunkte für den Vortrag.",
+
+    response: {
+
+      type:
+        "text",
+
+      required:
+        true,
+    },
+
+    notesOnly:
+      true,
+
+    assessment: {
+
+      signals: [
+
+        "presentation_structure",
+
+        "argumentation",
+
+        "cohesion",
+      ],
     },
   },
 
 
   /* ============================================================
-   * BLOCK 12 — SPEAKING REPETITION
+   * BLOCK 10 — SPEAKING EXAM
    * ============================================================
    */
 
-  speakingRepetition: {
+  speakingExam: {
 
-    type: "adaptive-practice",
+    id:
+      "day02-speaking-exam",
 
-    principle: `
-Der Lernende soll die Präsentation nicht einfach
-dreimal identisch wiederholen.
+    type:
+      "speaking",
 
-Jede Wiederholung verändert die Aufgabe leicht.
+    title:
+      "Sprechen Teil 1",
+
+    instruction: `
+Du hältst jetzt deinen Vortrag.
+
+Thema:
+
+„Was kann man gegen den Klimawandel tun?“
+
+Sprich ungefähr vier Minuten.
+
+Benutze nur deine Stichpunkte.
+
+Lies keinen vollständigen Text ab.
+
+Sprich möglichst frei.
 `,
 
-    rounds: [
+    response: {
 
-      {
-        round: 1,
+      type:
+        "voice",
 
-        mode:
-          "supported",
+      required:
+        true,
+    },
 
-        instruction:
-          "Nutze dein korrigiertes Manuskript und sprich möglichst frei."
-      },
+    targetDurationSeconds: {
 
-      {
-        round: 2,
+      min:
+        180,
 
-        mode:
-          "keywords",
+      max:
+        300,
+    },
 
-        instruction:
-          "Verwende nur Stichpunkte. Kein vollständiges Manuskript."
-      },
+    feedback: {
 
-      {
-        round: 3,
+      allowRetry:
+        true,
+    },
 
-        mode:
-          "independent",
+    assessment: {
 
-        instruction:
-          "Sprich ohne Manuskript. Verwende nur die fünf Präsentationsbausteine als mentale Struktur."
-      },
+      signals: [
 
-      {
-        round: 4,
+        "task_completion",
 
-        mode:
-          "variation",
+        "presentation_structure",
 
-        instruction:
-          "Verändere mindestens zwei Möglichkeiten und deine persönliche Bewertung."
-      },
+        "fluency",
 
-      {
-        round: 5,
+        "speech_rate",
 
-        mode:
-          "exam",
+        "grammar",
 
-        instruction:
-          "Simuliere die Prüfung. Vier Minuten. Keine Unterbrechung."
-      },
-    ],
+        "vocabulary",
+
+        "connectors",
+
+        "cohesion",
+
+        "pronunciation",
+
+        "self_correction",
+
+        "spontaneity",
+      ],
+
+      doNotOvercorrect:
+        true,
+    },
   },
 
 
   /* ============================================================
-   * BLOCK 13 — FOLLOW-UP QUESTIONS
+   * BLOCK 11 — FOLLOW-UP QUESTIONS
    * ============================================================
    */
 
-  followUpQuestions: {
+  speakingFollowUp1: {
 
-    type: "speaking",
+    id:
+      "day02-followup-1",
 
-    purpose:
-      "Prepare the learner for questions after the presentation.",
+    type:
+      "speaking",
 
-    questions: [
+    title:
+      "Rückfrage",
 
-      "Was kann Ihrer Meinung nach jeder Einzelne gegen den Klimawandel tun?",
+    instruction:
+      "Welche Maßnahme findest du persönlich am wichtigsten und warum?",
 
-      "Welche Maßnahme halten Sie persönlich für besonders wirksam?",
+    response: {
 
-      "Würden Sie für den Klimaschutz auf Ihr Auto verzichten?",
+      type:
+        "voice",
 
-      "Welche Rolle sollte die Politik beim Klimaschutz spielen?",
+      required:
+        true,
+    },
 
-      "Sind höhere Preise für klimaschädliche Produkte gerechtfertigt?",
+    assessment: {
 
-      "Was kann man tun, wenn öffentliche Verkehrsmittel nicht gut ausgebaut sind?",
+      signals: [
 
-      "Glauben Sie, dass kleine Veränderungen im Alltag wirklich etwas bewirken können?",
+        "spontaneity",
 
-      "Welche Maßnahme würden Sie in Ihrer eigenen Stadt zuerst umsetzen?",
-    ],
+        "interaction",
 
-    responseFramework: [
+        "argumentation",
 
-      "Das ist eine interessante Frage.",
+        "grammar_in_use",
+      ],
+    },
+  },
 
-      "Meiner Meinung nach ...",
 
-      "Ich persönlich denke, dass ...",
+  speakingFollowUp2: {
 
-      "Das hängt meiner Ansicht nach davon ab, ob ...",
+    id:
+      "day02-followup-2",
 
-      "Einerseits ..., andererseits ...",
+    type:
+      "speaking",
 
-      "Ich würde sagen, dass ...",
+    title:
+      "Rückfrage",
 
-      "Ein wichtiger Punkt ist meiner Meinung nach ...",
-    ],
+    instruction:
+      "Was sollte die Politik deiner Meinung nach verändern?",
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "spontaneity",
+
+        "interaction",
+
+        "argumentation",
+
+        "grammar_in_use",
+      ],
+    },
   },
 
 
   /* ============================================================
-   * BLOCK 14 — WRITING INTRODUCTION
+   * BLOCK 12 — SPEAKING FEEDBACK
+   * ============================================================
+   */
+
+  speakingFeedback: {
+
+    type:
+      "instruction",
+
+    title:
+      "Dein Sprechfeedback",
+
+    instruction: `
+Das Feedback konzentriert sich auf:
+
+1. eine Stärke,
+2. einen wichtigen Verbesserungsbereich,
+3. eine konkrete alternative Formulierung,
+4. eine kurze Wiederholungsaufgabe.
+
+Nicht jeder Fehler muss korrigiert werden.
+
+Priorisiert werden Fehler, die die B2-Kommunikation,
+Genauigkeit oder Natürlichkeit beeinflussen.
+`,
+
+    retry:
+      true,
+  },
+
+
+  /* ============================================================
+   * BLOCK 13 — WRITING INTRODUCTION
    * ============================================================
    */
 
   writingIntroduction: {
 
-    type: "teaching",
+    type:
+      "teaching",
 
     title:
-      "Jetzt wechseln wir von Sprechen zu Schreiben",
+      "Schreiben Teil 1",
 
     message: `
-Nachdem du das Thema gesprochen hast, verwenden wir
-dieselbe thematische Grundlage für das Schreiben.
+Jetzt wechseln wir vom Sprechen zum Schreiben.
 
-Das hat einen wichtigen pädagogischen Vorteil:
+Beim Schreiben geht es nicht darum, möglichst komplizierte
+Sätze zu schreiben.
 
-Du musst nicht für jeden Prüfungsteil völlig neue
-Gedanken entwickeln.
+Wichtig sind:
 
-Du lernst:
-
-Thema
-→ Ideen
-→ Argumente
-→ sprachliche Mittel
-→ Schreiben
-
-Heute trainieren wir Schreiben Teil 1 als Forumsbeitrag.
-
-Beim Goethe B2 sollst du in Teil 1 deine Meinung zu einem
-aktuellen gesellschaftlichen Thema äußern und begründen.
-
-Der Text braucht eine klare Einleitung, einen gut entwickelten
-Hauptteil und einen passenden Schluss.
-
-Bei der Bewertung spielen unter anderem Aufgabenbewältigung,
-sprachliche Richtigkeit und die Verbindung der Gedanken eine Rolle.
-`
+• klare Struktur,
+• passende Argumente,
+• gute Verbindungen,
+• angemessener Wortschatz
+• und eine klare eigene Meinung.
+`,
   },
 
 
   /* ============================================================
-   * BLOCK 15 — WRITING TASK
+   * BLOCK 14 — WRITING MODEL
+   * ============================================================
+   */
+
+  writingModel: {
+
+    type:
+      "teaching",
+
+    title:
+      "Ein guter Forumsbeitrag",
+
+    text: `
+Ich bin der Meinung, dass Klimaschutz nicht allein Aufgabe
+des Staates sein sollte.
+
+Jeder Einzelne kann im Alltag etwas verändern. Eine Möglichkeit
+besteht beispielsweise darin, weniger mit dem Auto zu fahren.
+Dadurch können Emissionen reduziert werden.
+
+Allerdings ist dies nicht für alle Menschen einfach.
+Auf dem Land gibt es häufig weniger öffentliche Verkehrsmittel,
+sodass viele Menschen auf das Auto angewiesen sind.
+
+Meiner Ansicht nach sollten deshalb sowohl Einzelpersonen als
+auch Politik und Unternehmen Verantwortung übernehmen.
+
+Nur wenn alle Beteiligten zusammenarbeiten, kann langfristig
+etwas verändert werden.
+`,
+
+    analysis: [
+
+      "introduction",
+
+      "opinion",
+
+      "argument",
+
+      "example",
+
+      "counterpoint",
+
+      "conclusion",
+    ],
+  },
+
+
+  /* ============================================================
+   * BLOCK 15 — WRITING PLANNING
+   * ============================================================
+   */
+
+  writingPlanning: {
+
+    type:
+      "teaching",
+
+    title:
+      "Plane deinen Beitrag",
+
+    instruction: `
+Plane deinen Forumsbeitrag zunächst in Stichpunkten.
+
+Schreibe noch nicht den vollständigen Text.
+`,
+
+    prompts: [
+
+      "Welche Meinung hast du?",
+
+      "Welches Argument unterstützt deine Meinung?",
+
+      "Welches Beispiel kannst du nennen?",
+
+      "Welchen Nachteil oder Gegenpunkt gibt es?",
+
+      "Wie möchtest du deinen Beitrag abschließen?",
+    ],
+  },
+
+
+  writingPlanExercise: {
+
+    id:
+      "day02-writing-plan",
+
+    type:
+      "writing",
+
+    title:
+      "Mein Schreibplan",
+
+    instruction:
+      "Schreibe deine Antworten zu den fünf Planungspunkten als Stichpunkte.",
+
+    response: {
+
+      type:
+        "text",
+
+      required:
+        true,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "argumentation",
+
+        "cohesion",
+
+        "writing_structure",
+      ],
+    },
+  },
+
+
+  /* ============================================================
+   * BLOCK 16 — WRITING PRODUCTION
    * ============================================================
    */
 
   writingTask: {
 
-    type: "writing",
+    id:
+      "day02-writing-task",
+
+    type:
+      "writing",
 
     title:
-      "Goethe B2 Schreiben Teil 1 — Klimaschutz im Alltag",
+      "Forumsbeitrag",
 
-    prompt: `
-Sie schreiben einen Beitrag für ein Online-Forum zum Thema:
+    instruction: `
+Schreiben Sie einen Forumsbeitrag zum Thema:
 
-„Was kann jeder Einzelne gegen den Klimawandel tun?“
-
-Schreiben Sie Ihre Meinung dazu.
+„Was können wir im Alltag gegen den Klimawandel tun?“
 
 Gehen Sie auf folgende Punkte ein:
 
-• Welche Möglichkeiten gibt es, im Alltag klimafreundlicher zu leben?
+• Welche Möglichkeiten gibt es?
 • Welche Vorteile haben diese Möglichkeiten?
-• Welche Nachteile oder Schwierigkeiten gibt es?
-• Welche Möglichkeit halten Sie persönlich für besonders sinnvoll?
+• Welche Schwierigkeiten gibt es?
+• Was ist Ihre persönliche Meinung?
 
-Schreiben Sie einen zusammenhängenden Forumsbeitrag.
+Schreiben Sie einen zusammenhängenden Text.
 
-Achten Sie auf eine passende Einleitung und einen passenden Schluss.
+Empfohlener Umfang:
+
+ca. 150–200 Wörter.
 `,
 
-    targetWords: {
-      minimum: 150,
+    response: {
 
-      recommended:
-        "180–220",
+      type:
+        "text",
+
+      required:
+        true,
+    },
+
+    imageResponse: {
+
+      enabled:
+        true,
+
+      alternativeResponseType:
+        "image",
+
+      instruction: `
+Du kannst deinen Text alternativ als gut lesbares Foto
+oder als Scan deiner handschriftlichen Arbeit hochladen.
+
+Achte darauf, dass:
+
+• alle Wörter sichtbar sind,
+• die Seite vollständig aufgenommen wurde,
+• die Schrift möglichst gut lesbar ist.
+`,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "task_completion",
+
+        "organization",
+
+        "cohesion",
+
+        "vocabulary",
+
+        "grammar",
+
+        "argumentation",
+
+        "naturalness",
+      ],
+
+      imagePipeline: [
+
+        "image_quality_check",
+
+        "vision_text_extraction",
+
+        "text_normalization",
+
+        "language_analysis",
+
+        "writing_assessment",
+      ],
+
+      importantRule:
+        "Evaluate the language, not handwriting aesthetics.",
+    },
+
+    feedback: {
+
+      allowRetry:
+        true,
     },
   },
 
 
   /* ============================================================
-   * BLOCK 16 — WRITING STRUCTURE
+   * BLOCK 17 — WRITING FEEDBACK
    * ============================================================
    */
 
-  writingStructure: {
+  writingFeedback: {
 
-    type: "analysis",
-
-    sections: [
-
-      {
-        id: "writing-opening",
-
-        title:
-          "Einleitung",
-
-        purpose:
-          "Thema vorstellen und seine Relevanz zeigen.",
-
-        examples: [
-
-          "Das Thema Klimawandel wird heutzutage immer häufiger diskutiert.",
-
-          "Der Klimawandel gehört meiner Meinung nach zu den größten Herausforderungen unserer Zeit.",
-
-          "In den letzten Jahren ist das Thema Klimaschutz immer wichtiger geworden.",
-
-          "Kaum ein Thema betrifft unsere Zukunft so stark wie der Klimawandel.",
-        ],
-      },
-
-
-      {
-        id: "writing-opinion",
-
-        title:
-          "Meinung",
-
-        purpose:
-          "Klare Position formulieren.",
-
-        examples: [
-
-          "Ich bin der Meinung, dass jeder Einzelne einen Beitrag zum Klimaschutz leisten kann.",
-
-          "Meines Erachtens reicht es nicht aus, die Verantwortung allein bei der Politik zu sehen.",
-
-          "Ich vertrete die Ansicht, dass persönliche Veränderungen zwar klein wirken, aber langfristig wichtig sind.",
-
-          "Aus meiner Sicht sollten wir unsere Gewohnheiten stärker hinterfragen.",
-        ],
-      },
-
-
-      {
-        id: "writing-arguments",
-
-        title:
-          "Argumente",
-
-        purpose:
-          "Behauptungen erklären und begründen.",
-
-        examples: [
-
-          "Ein wichtiger Grund dafür ist, dass ...",
-
-          "Dafür spricht vor allem, dass ...",
-
-          "Ein weiterer Aspekt ist ...",
-
-          "Außerdem darf man nicht vergessen, dass ...",
-
-          "Hinzu kommt, dass ...",
-
-          "Das liegt vor allem daran, dass ...",
-        ],
-      },
-
-
-      {
-        id: "writing-alternatives",
-
-        title:
-          "Möglichkeiten",
-
-        purpose:
-          "Mehrere Lösungen oder Maßnahmen darstellen.",
-
-        examples: [
-
-          "Es gibt verschiedene Möglichkeiten, ...",
-
-          "Eine Möglichkeit wäre, ...",
-
-          "Darüber hinaus könnte man ...",
-
-          "Eine weitere Maßnahme besteht darin, ...",
-
-          "Nicht zuletzt sollte man ...",
-
-          "Eine besonders sinnvolle Alternative wäre ...",
-        ],
-      },
-
-
-      {
-        id: "writing-contrast",
-
-        title:
-          "Gegensatz / Einschränkung",
-
-        purpose:
-          "Nachteile oder Gegenargumente einführen.",
-
-        examples: [
-
-          "Allerdings darf man nicht vergessen, dass ...",
-
-          "Auf der anderen Seite ...",
-
-          "Trotz dieser Vorteile gibt es auch einige Probleme.",
-
-          "Allerdings ist es nicht immer einfach, ...",
-
-          "Ein Nachteil besteht darin, dass ...",
-
-          "Dennoch sollte man berücksichtigen, dass ...",
-        ],
-      },
-
-
-      {
-        id: "writing-conclusion",
-
-        title:
-          "Schluss",
-
-        purpose:
-          "Position zusammenfassen.",
-
-        examples: [
-
-          "Zusammenfassend lässt sich sagen, dass ...",
-
-          "Abschließend bin ich der Meinung, dass ...",
-
-          "Alles in allem halte ich es für wichtig, dass ...",
-
-          "Zum Schluss möchte ich betonen, dass ...",
-
-          "Aus meiner Sicht sollte jeder dort anfangen, wo Veränderungen im Alltag möglich sind.",
-        ],
-      },
-    ],
-  },
-
-
-  /* ============================================================
-   * BLOCK 17 — WRITING LANGUAGE BANK
-   * ============================================================
-   */
-
-  writingLanguageBank: {
-
-    type: "reference",
-
-    connectors: [
-
-      "zunächst",
-
-      "erstens",
-
-      "zweitens",
-
-      "außerdem",
-
-      "darüber hinaus",
-
-      "hinzu kommt, dass",
-
-      "einerseits ... andererseits",
-
-      "nicht nur ... sondern auch",
-
-      "sowohl ... als auch",
-
-      "deshalb",
-
-      "dadurch",
-
-      "dennoch",
-
-      "allerdings",
-
-      "trotzdem",
-
-      "abschließend",
-    ],
-
-    opinionExpressions: [
-
-      "Ich bin der Meinung, dass ...",
-
-      "Meiner Ansicht nach ...",
-
-      "Meines Erachtens ...",
-
-      "Ich vertrete die Auffassung, dass ...",
-
-      "Ich stehe auf dem Standpunkt, dass ...",
-
-      "Aus meiner Sicht ...",
-
-      "Ich persönlich bin davon überzeugt, dass ...",
-    ],
-  },
-
-
-  /* ============================================================
-   * BLOCK 18 — WRITING PRACTICE
-   * ============================================================
-   */
-
-  writingPractice: {
-
-    type: "practice",
-
-    stages: [
-
-      {
-        id: "writing-stage-1",
-
-        title:
-          "Satzebene",
-
-        task: `
-Formuliere jeweils einen Satz:
-
-1. Meinung zum Klimaschutz
-2. Vorteil des Fahrradfahrens
-3. Nachteil des öffentlichen Verkehrs
-4. Möglichkeit, Energie zu sparen
-5. Schlussfolgerung
-`,
-
-        purpose:
-          "Build sentence-level control.",
-      },
-
-
-      {
-        id: "writing-stage-2",
-
-        title:
-          "Absatzebene",
-
-        task: `
-Schreibe einen Absatz von 50–70 Wörtern.
-
-Thema:
-
-„Eine Möglichkeit, im Alltag klimafreundlicher zu leben“
-`,
-
-        purpose:
-          "Build connected writing.",
-      },
-
-
-      {
-        id: "writing-stage-3",
-
-        title:
-          "Argumentation",
-
-        task: `
-Schreibe einen Absatz mit:
-
-• Behauptung
-• Begründung
-• Beispiel
-• Gegenargument
-• eigene Bewertung
-`,
-
-        purpose:
-          "Develop B2 argumentation.",
-      },
-
-
-      {
-        id: "writing-stage-4",
-
-        title:
-          "Kompletter Forumsbeitrag",
-
-        task: `
-Schreibe jetzt den vollständigen Forumsbeitrag
-zur Goethe-B2-Aufgabe.
-
-Ziel:
-
-150–220 Wörter.
-`,
-
-        purpose:
-          "Full exam-style production.",
-      },
-    ],
-  },
-
-
-  /* ============================================================
-   * BLOCK 19 — WRITING REVIEW
-   * ============================================================
-   */
-
-  writingReview: {
-
-    type: "feedback",
-
-    aiInstruction: `
-Wenn der Lernende seinen Forumsbeitrag einreicht,
-bewerte ihn systematisch.
-
-Prüfe:
-
-1. Wurden alle Inhaltspunkte bearbeitet?
-
-2. Ist die Meinung klar?
-
-3. Gibt es ausreichende Begründungen?
-
-4. Gibt es konkrete Beispiele oder Erklärungen?
-
-5. Sind Vorteile und Nachteile klar?
-
-6. Sind die Absätze logisch verbunden?
-
-7. Werden passende Konnektoren verwendet?
-
-8. Gibt es grammatische Fehler?
-
-9. Gibt es unnatürliche Formulierungen?
-
-10. Gibt es unnötige Wiederholungen?
-
-11. Entspricht der Text ungefähr dem erwarteten Umfang?
-
-Gib zunächst positives Feedback.
-
-Danach maximal fünf Prioritätskorrekturen.
-
-Danach soll der Lernende eine verbesserte Version schreiben.
-`,
-
-    evaluationDimensions: [
-
-      "Aufgabenbewältigung",
-
-      "Textaufbau",
-
-      "Kohärenz",
-
-      "Wortschatz",
-
-      "Grammatik",
-
-      "Ausdruck",
-
-      "Argumentation",
-    ],
-  },
-
-
-  /* ============================================================
-   * BLOCK 20 — SPEAKING + WRITING TRANSFER
-   * ============================================================
-   */
-
-  transferPractice: {
-
-    type: "integrated-practice",
+    type:
+      "instruction",
 
     title:
-      "Vom Schreiben zurück zum Sprechen",
+      "Dein Schreibfeedback",
 
     instruction: `
-Du hast jetzt über dasselbe Thema geschrieben.
+Gib maximal drei wichtige Verbesserungen.
 
-Nutze deinen eigenen Forumsbeitrag als Grundlage.
+Für jede Verbesserung:
 
-Schließe ihn jetzt und sprich:
+1. zeige das Problem,
+2. erkläre es kurz,
+3. gib eine natürlichere Alternative.
 
-„Wenn ich über dieses Thema spreche, dann ...“
+Danach soll der Lernende eine kurze Passage
+erneut formulieren.
 
-Erkläre deine wichtigsten Gedanken frei.
-
-Du darfst deine geschriebenen Ideen verwenden.
-
-Aber versuche nicht, den Text Wort für Wort vorzulesen.
+Priorisiere Fehler, die für das aktuelle
+Lernerprofil besonders relevant sind.
 `,
-
-    objectives: [
-
-      "schriftliche Ideen mündlich abrufen",
-
-      "Konnektoren spontan verwenden",
-
-      "Argumente ohne vollständiges Manuskript erklären",
-
-      "Übergang zwischen Schreiben und Sprechen trainieren",
-    ],
   },
 
 
   /* ============================================================
-   * BLOCK 21 — FINAL MINI EXAM
+   * BLOCK 18 — TRANSFER
    * ============================================================
    */
 
-  finalAssessment: {
+  transferIntroduction: {
 
-    type: "assessment",
+    type:
+      "teaching",
 
     title:
-      "Mini-Prüfung — Klimawandel",
+      "Transfer",
 
-    instructions: `
-Jetzt simulieren wir einen kleinen Teil der Prüfung.
+    message: `
+Jetzt bekommst du ein neues, aber verwandtes Thema.
 
-SPRECHEN:
+Diesmal bekommst du keine Modellantwort.
 
-Du hast fünf Minuten Vorbereitungszeit.
+Verwende nur die Kommunikationsstruktur,
+die du heute gelernt hast.
+`,
+  },
 
-Erstelle nur Stichpunkte.
 
-Danach:
+  transferTask: {
 
-4 Minuten sprechen.
+    id:
+      "day02-transfer",
 
-Kein vollständiges Ablesen.
+    type:
+      "writing",
 
-Anschließend beantwortest du zwei Rückfragen.
+    title:
+      "Übertrage die Struktur",
 
-SCHREIBEN:
+    instruction: `
+Thema:
 
-Schreibe anschließend einen kurzen Forumsbeitrag
-zum Thema Klimaschutz.
+„Wie können Städte klimafreundlicher werden?“
 
-Verwende nicht die Formulierungen aus der
-Modellpräsentation.
+Bereite fünf Stichpunkte vor.
+
+Deine Stichpunkte sollten enthalten:
+
+1. Einleitung
+2. Möglichkeit
+3. Vorteil
+4. Problem oder Nachteil
+5. persönliche Meinung
+6. Schluss
 `,
 
-    speaking: {
+    response: {
 
-      preparationMinutes:
-        5,
+      type:
+        "text",
 
-      speakingMinutes:
-        4,
-
-      notesOnly:
+      required:
         true,
-
-      followUpQuestions:
-        2,
     },
 
-    writing: {
+    assessment: {
 
-      minimumWords:
-        150,
+      signals: [
 
-      recommendedWords:
-        180,
+        "transfer",
 
-      independentProduction:
-        true,
+        "independent_structure",
+
+        "argumentation",
+      ],
     },
   },
 
 
   /* ============================================================
-   * BLOCK 22 — ADAPTIVE REMEDIATION
+   * BLOCK 19 — SHORT VOICE TRANSFER
    * ============================================================
+   */
+
+  voiceTransfer: {
+
+    id:
+      "day02-voice-transfer",
+
+    type:
+      "speaking",
+
+    title:
+      "Sprich spontan",
+
+    instruction: `
+Nimm deine Stichpunkte.
+
+Sprich jetzt ungefähr 60–90 Sekunden über das neue Thema.
+
+Versuche, nicht abzulesen.
+
+Sprich frei.
+`,
+
+    response: {
+
+      type:
+        "voice",
+
+      required:
+        true,
+    },
+
+    targetDurationSeconds: {
+
+      min:
+        60,
+
+      max:
+        120,
+    },
+
+    assessment: {
+
+      signals: [
+
+        "transfer",
+
+        "fluency",
+
+        "spontaneity",
+
+        "independent_structure",
+      ],
+    },
+  },
+
+
+  /* ============================================================
+   * BLOCK 20 — ADAPTIVE REMEDIATION
+   * ============================================================
+   *
+   * Metadata for the progression/adaptation layer.
+   *
+   * This is NOT itself a learner exercise.
    */
 
   adaptiveRemediation: {
 
-    type: "adaptive",
+    type:
+      "instruction",
+
+    maximumAdditionalExercises:
+      3,
 
     rules: [
 
@@ -2220,7 +1706,7 @@ Modellpräsentation.
           "learner cannot structure presentation",
 
         action:
-          "Return to the five presentation blocks and practise one block at a time.",
+          "Practise the presentation blocks one at a time.",
       },
 
       {
@@ -2228,23 +1714,15 @@ Modellpräsentation.
           "learner has ideas but weak connectors",
 
         action:
-          "Run a connector-focused speaking drill.",
+          "Run a short connector drill followed by immediate spoken reuse.",
       },
 
       {
         condition:
-          "learner has strong writing but weak speaking",
+          "learner has weak grammar identified on Day 01",
 
         action:
-          "Convert the written arguments into short spontaneous voice responses.",
-      },
-
-      {
-        condition:
-          "learner speaks fluently but has grammar problems",
-
-        action:
-          "Give targeted grammar correction followed by immediate spoken reuse.",
+          "Insert one grammar micro-exercise using climate vocabulary.",
       },
 
       {
@@ -2252,23 +1730,23 @@ Modellpräsentation.
           "learner has weak vocabulary",
 
         action:
-          "Extract 8–12 high-value climate vocabulary items and practise retrieval in context.",
+          "Select a small set of high-value climate vocabulary and practise it in context.",
       },
 
       {
         condition:
-          "learner speaks too slowly",
+          "learner has strong writing but weak speaking",
 
         action:
-          "Use short timed responses before repeating the full presentation.",
+          "Convert written arguments into short spontaneous voice responses.",
       },
 
       {
         condition:
-          "learner reads the manuscript instead of speaking freely",
+          "learner has strong speaking but weak writing",
 
         action:
-          "Remove the manuscript and reduce the task to five keywords.",
+          "Convert spoken arguments into a structured written paragraph.",
       },
 
       {
@@ -2276,136 +1754,158 @@ Modellpräsentation.
           "learner performs strongly",
 
         action:
-          "Require a second presentation with different possibilities and a different personal evaluation.",
+          "Reduce scaffolding and require independent transfer.",
       },
     ],
   },
 
 
   /* ============================================================
-   * BLOCK 23 — LEARNER STATE OUTPUT
+   * BLOCK 21 — LEARNER STATE
    * ============================================================
+   *
+   * Metadata consumed by assessment/progression.
    */
 
   learnerState: {
 
-    type: "assessment-output",
+    type:
+      "instruction",
 
     track: [
 
-      "speaking-automaticity",
+      "presentation_structure",
 
-      "presentation-structure",
+      "speaking_automaticity",
+
+      "fluency",
 
       "argumentation",
 
-      "vocabulary",
-
       "connectors",
 
-      "grammar-in-use",
+      "grammar_in_use",
 
-      "writing",
-
-      "naturalness",
+      "vocabulary",
 
       "pronunciation",
 
-      "self-correction",
+      "self_correction",
+
+      "writing",
+
+      "cohesion",
+
+      "transfer",
     ],
 
     evidenceSources: [
 
-      "guided speaking",
+      "guidedSpeakingIntroduction",
 
-      "speaking manuscript",
+      "guidedSpeakingPossibilities",
 
-      "voice note",
+      "guidedSpeakingAdvantage",
 
-      "follow-up questions",
+      "guidedSpeakingDisadvantage",
 
-      "forumsbeitrag",
+      "guidedSpeakingOpinion",
 
-      "final mini exam",
+      "speakingExam",
+
+      "speakingFollowUp1",
+
+      "speakingFollowUp2",
+
+      "writingPlanExercise",
+
+      "writingTask",
+
+      "transferTask",
+
+      "voiceTransfer",
+    ],
+
+    stateUpdates: [
+
+      "speaking_profile",
+
+      "writing_profile",
+
+      "grammar_in_use_profile",
+
+      "vocabulary_profile",
+
+      "fluency_profile",
+
+      "priority_gaps",
     ],
 
     importantRule: `
-Do not treat the completion of Day 2 as proof of mastery.
+Do not convert Day 02 into a permanent level score.
 
-Record demonstrated performance.
-
-The learner may need to recycle:
-
-• presentation structure,
-• connectors,
-• argumentation,
-• speaking automaticity,
-• vocabulary
-or
-• writing cohesion
-
-in later days.
+Record demonstrated performance and update the learner profile.
 `,
   },
 
 
   /* ============================================================
-   * BLOCK 24 — DAY COMPLETION
+   * BLOCK 22 — COMPLETION
    * ============================================================
    */
 
   completion: {
 
-    type: "message",
+    type:
+      "message",
+
+    title:
+      "Tag 2 ist geschafft!",
 
     message: `
-🎉 Sehr gut!
+🎉 Tag 2 ist geschafft!
 
-Du hast heute nicht nur über den Klimawandel gesprochen.
+Heute hast du:
 
-Du hast gelernt, wie man einen B2-Vortrag aufbaut.
-
-Du hast außerdem:
-
-✓ eine Präsentation analysiert
-✓ verschiedene Einleitungen kennengelernt
-✓ Möglichkeiten beschrieben
-✓ Vorteile und Nachteile formuliert
-✓ eine Möglichkeit genauer erklärt
-✓ deine eigene Meinung ausgedrückt
-✓ einen Schluss formuliert
-✓ ein eigenes Manuskript erstellt
-✓ eine Sprachnachricht aufgenommen
-✓ Feedback erhalten
+✓ einen B2-Vortrag analysiert
+✓ eine Präsentationsstruktur gelernt
+✓ eigene Argumente entwickelt
+✓ spontan gesprochen
+✓ einen vollständigen Vortrag gehalten
+✓ Rückfragen beantwortet
 ✓ einen Forumsbeitrag geschrieben
-✓ deine schriftlichen Ideen wieder mündlich verwendet
+✓ Feedback verarbeitet
+✓ deine Struktur auf ein neues Thema übertragen
 
-Das ist genau der Unterschied zwischen:
+Das Wichtigste:
 
-„Ich kenne Deutsch.“
+Du hast heute nicht einfach einen Text gelernt.
 
-und:
+Du hast gelernt, wie du deine eigenen Gedanken
+auf Deutsch strukturieren kannst.
 
-„Ich kann Deutsch verwenden.“
+Morgen geht es weiter.
+`,
 
-Bevor wir den Tag beenden, speichert Prüfi deine
-wichtigsten Lernfortschritte.
+    produces: [
 
-Danach kannst du entscheiden:
+      "speaking_profile",
 
-➡️ Mit Tag 3 weitermachen
+      "writing_profile",
 
-oder
+      "grammar_in_use_profile",
 
-➡️ zu FLIESI wechseln und dein Deutsch frei weiterüben.
-`
+      "vocabulary_profile",
+
+      "fluency_profile",
+
+      "transfer_evidence",
+    ],
+
+    nextDay:
+      "b2-day-03",
   },
 };
 
-
-/* ============================================================
- * DEFAULT EXPORT
- * ============================================================
- */
 
 export default day02;

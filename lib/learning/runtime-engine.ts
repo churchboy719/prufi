@@ -1,40 +1,272 @@
+/**
+ * PRÜFI — RUNTIME ENGINE
+ *
+ * RESPONSIBILITY
+ *
+ * The runtime engine controls WHERE the learner currently is
+ * inside a learning session.
+ *
+ * It does NOT:
+ *
+ *   - evaluate German
+ *   - score grammar
+ *   - analyse pronunciation
+ *   - transcribe audio
+ *   - decide adaptive difficulty
+ *   - decide long-term progression
+ *
+ * Those responsibilities belong to:
+ *
+ *   Response Processing
+ *   Assessment Engine
+ *   Learner State
+ *   Progression Engine
+ *
+ *
+ * IMPORTANT CURRICULUM CONTRACT
+ *
+ * A top-level curriculum property is a RUNTIME BLOCK.
+ *
+ * Example:
+ *
+ *   warmup: {
+ *     type: "practice",
+ *     title: "...",
+ *     questions: [...],
+ *     responseType: "text"
+ *   }
+ *
+ * "type", "title", "questions", etc. are NOT runtime steps.
+ *
+ * The entire `warmup` object is one runtime unit.
+ *
+ *
+ * RUNTIME FLOW
+ *
+ *   Curriculum Block
+ *        ↓
+ *   Runtime
+ *        ↓
+ *   Exercise / Teaching Content
+ *        ↓
+ *   Learner Response
+ *        ↓
+ *   Assessment
+ *        ↓
+ *   Progression
+ *        ↓
+ *   Runtime
+ *
+ *
+ * PRÜFI / FLIESI
+ *
+ * Both tracks use the same runtime infrastructure.
+ *
+ * The current session track determines which learning
+ * experience is active.
+ */
+
 import { prisma } from "../db/prisma";
 import { resolveCurriculum } from "./curriculum-resolver";
 
-// ============================================================
-// TYPES
-// ============================================================
+import type {
+  Exercise,
+  LearnerResponse,
+  ExerciseResult,
+  RuntimeExerciseState,
+  LearningTrack,
+  SessionCompletion,
+} from "./exercise-types";
 
-type RuntimeState = {
+type PrismaJsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | PrismaJsonValue[]
+  | {
+      [key: string]: PrismaJsonValue;
+    };
+
+function toPrismaJson(
+  value: unknown
+): PrismaJsonValue {
+  if (value === null) {
+    return null;
+  }
+
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(toPrismaJson);
+  }
+
+  if (typeof value === "object") {
+    const result: {
+      [key: string]: PrismaJsonValue;
+    } = {};
+
+    for (const [key, item] of Object.entries(value)) {
+      result[key] = toPrismaJson(item);
+    }
+
+    return result;
+  }
+
+  return null;
+}
+
+/* ============================================================
+ * TYPES
+ * ============================================================
+ */
+
+function isExerciseType(
+  value: unknown
+): value is Exercise["type"] {
+  return (
+    value === "message" ||
+    value === "instruction" ||
+    value === "choice" ||
+    value === "multi-select" ||
+    value === "true-false" ||
+    value === "short-answer" ||
+    value === "reading" ||
+    value === "listening" ||
+    value === "writing" ||
+    value === "speaking" ||
+    value === "dialogue" ||
+    value === "conversation" ||
+    value === "grammar" ||
+    value === "vocabulary" ||
+    value === "paraphrase" ||
+    value === "rewrite" ||
+    value === "adaptive"
+  );
+}
+
+function isResponseType(
+  value: unknown
+): value is NonNullable<Exercise["response"]>["type"] {
+  return (
+    value === "none" ||
+    value === "choice" ||
+    value === "multi-select" ||
+    value === "true-false" ||
+    value === "text" ||
+    value === "voice" ||
+    value === "image"
+  );
+}
+
+export type RuntimeStatus =
+  | "READY"
+  | "WAITING_FOR_RESPONSE"
+  | "PROCESSING_RESPONSE"
+  | "ASSESSING"
+  | "FEEDBACK"
+  | "COMPLETED";
+
+
+export type RuntimePosition = {
   block: string;
+
+  /**
+   * Runtime blocks are atomic curriculum units.
+   *
+   * `exercise` is used for exercise/content blocks.
+   * `message` is used for simple teaching/message blocks.
+   */
   step: string;
-  status: "READY" | "WAITING_FOR_RESPONSE" | "COMPLETED";
 };
 
-type RuntimeResult = {
+
+export type RuntimeState = {
+
+  position: RuntimePosition;
+
+  status: RuntimeStatus;
+
+  track: LearningTrack;
+
+  exercise?: RuntimeExerciseState;
+
+  /**
+   * Temporary return point when entering FLIESI.
+   */
+  returnPoint?: RuntimePosition;
+
+  /**
+   * Temporary curriculum/session data.
+   */
+  data?: Record<string, unknown>;
+
+  completion?: SessionCompletion;
+};
+
+
+export type RuntimeResult = {
+
   sessionId: string;
+
   curriculumId: string;
+
+  track: LearningTrack;
+
   block: string;
+
   step: string;
-  status: RuntimeState["status"];
+
+  status: RuntimeStatus;
+
   content: unknown;
+
+  exercise?: Exercise;
+
+  exerciseIndex: number;
 };
 
-type RuntimePosition = {
-  block: string;
-  step: string;
+
+/* ============================================================
+ * INTERNAL TYPES
+ * ============================================================
+ */
+
+type CurriculumObject =
+  Record<string, unknown>;
+
+
+type SessionRecord = {
+  id: string;
+
+  curriculumId: string;
+
+  currentExerciseIndex: number;
+
+  currentBlock: string | null;
+
+  currentStep: string | null;
+
+  mode: unknown;
+
+  runtimeState: unknown;
 };
 
-// ============================================================
-// INITIALIZE RUNTIME
-// ============================================================
+
+/* ============================================================
+ * INITIALIZE RUNTIME
+ * ============================================================
+ */
 
 export async function initializeRuntime(
   sessionId: string
 ): Promise<RuntimeResult> {
-  // --------------------------------------------------------
-  // Get session
-  // --------------------------------------------------------
 
   const session =
     await prisma.learningSession.findUnique({
@@ -43,281 +275,1706 @@ export async function initializeRuntime(
       },
     });
 
+
   if (!session) {
-    throw new Error("Learning session not found.");
+    throw new Error(
+      "Learning session not found."
+    );
   }
 
-  // --------------------------------------------------------
-  // Resolve curriculum
-  // --------------------------------------------------------
 
-  const curriculum = resolveCurriculum(
-    session.level ?? "",
-    session.day
-  );
+  const curriculum =
+    resolveCurriculum(
+      session.level ?? "",
+      session.day
+    );
 
-  // --------------------------------------------------------
-  // Already initialized?
-  // --------------------------------------------------------
 
-  if (
+  /* ----------------------------------------------------------
+   * Existing runtime position
+   * ----------------------------------------------------------
+   */
+
+    if (
     session.currentBlock &&
     session.currentStep
   ) {
-    const content = getBlockContent(
-      curriculum.curriculum,
-      session.currentBlock,
-      session.currentStep
-    );
-
-    return {
-      sessionId: session.id,
-      curriculumId: session.curriculumId,
+    const storedPosition: RuntimePosition = {
       block: session.currentBlock,
       step: session.currentStep,
-      status: "WAITING_FOR_RESPONSE",
-      content,
     };
+
+    const runtimeBlock =
+      getCurriculumBlock(
+        curriculum.curriculum,
+        storedPosition.block
+      );
+
+    const normalizedStep =
+      isMessageBlock(runtimeBlock)
+        ? "message"
+        : "exercise";
+
+    const normalizedPosition: RuntimePosition = {
+      block: storedPosition.block,
+      step: normalizedStep,
+    };
+
+    const existingState =
+      readRuntimeState(
+        session.runtimeState
+      );
+
+    /*
+     * Persist the normalized runtime position whenever
+     * the stored session position is from the previous
+     * runtime representation.
+     */
+    if (
+      storedPosition.step !==
+      normalizedPosition.step
+    ) {
+      const runtimeState: RuntimeState = {
+        ...existingState,
+
+        position:
+          normalizedPosition,
+
+        status:
+          "WAITING_FOR_RESPONSE",
+
+        track:
+          resolveLearningTrack(
+            session.mode
+          ),
+      };
+
+      const updatedSession =
+        await prisma.learningSession.update({
+          where: {
+            id: session.id,
+          },
+
+          data: {
+            currentBlock:
+              normalizedPosition.block,
+
+            currentStep:
+              normalizedPosition.step,
+
+            runtimeState:
+              toPrismaJson(
+                runtimeState
+              ),
+          },
+        });
+
+      return buildRuntimeResult(
+        updatedSession,
+        curriculum.curriculum,
+        normalizedPosition
+      );
+    }
+
+    return buildRuntimeResult(
+      session,
+      curriculum.curriculum,
+      normalizedPosition
+    );
   }
 
-  // --------------------------------------------------------
-  // Start with welcome
-  // --------------------------------------------------------
 
-  const currentBlock = "welcome";
-  const currentStep = "message";
+  /* ----------------------------------------------------------
+   * Initial position
+   * ----------------------------------------------------------
+   */
 
-  const runtimeState: RuntimeState = {
-    block: currentBlock,
-    step: currentStep,
-    status: "WAITING_FOR_RESPONSE",
+  const position =
+    getInitialPosition(
+      curriculum.curriculum
+    );
+
+
+  const track =
+    resolveLearningTrack(
+      session.mode
+    );
+
+
+  const runtimeState:
+    RuntimeState = {
+
+    position,
+
+    status:
+      "WAITING_FOR_RESPONSE",
+
+    track,
+
+    data: {},
   };
 
-  // --------------------------------------------------------
-  // Persist runtime position
-  // --------------------------------------------------------
 
   await prisma.learningSession.update({
+
     where: {
-      id: session.id,
+      id:
+        session.id,
     },
 
     data: {
-      currentBlock,
-      currentStep,
-      runtimeState,
+
+      currentExerciseIndex:
+        0,
+
+      currentBlock:
+        position.block,
+
+      currentStep:
+        position.step,
+
+      runtimeState: toPrismaJson(runtimeState),
     },
   });
 
-  // --------------------------------------------------------
-  // Get current content
-  // --------------------------------------------------------
 
-  const content = getBlockContent(
+  return buildRuntimeResult(
+    {
+      ...session,
+
+      currentExerciseIndex:
+        0,
+
+      currentBlock:
+        position.block,
+
+      currentStep:
+        position.step,
+    },
+
     curriculum.curriculum,
-    currentBlock,
-    currentStep
+
+    position
   );
+}
+
+
+/* ============================================================
+ * GET CURRENT RUNTIME
+ * ============================================================
+ */
+
+export async function getRuntime(
+  sessionId: string
+): Promise<RuntimeResult> {
+
+  const session =
+    await prisma.learningSession.findUnique({
+      where: {
+        id: sessionId,
+      },
+    });
+
+
+  if (!session) {
+    throw new Error(
+      "Learning session not found."
+    );
+  }
+
+
+  const curriculum =
+    resolveCurriculum(
+      session.level ?? "",
+      session.day
+    );
+
+
+  const position =
+    session.currentBlock &&
+    session.currentStep
+
+      ? {
+          block:
+            session.currentBlock,
+
+          step:
+            session.currentStep,
+        }
+
+      : getInitialPosition(
+          curriculum.curriculum
+        );
+
+
+  return buildRuntimeResult(
+    session,
+    curriculum.curriculum,
+    position
+  );
+}
+
+
+/* ============================================================
+ * SUBMIT RESPONSE
+ * ============================================================
+ *
+ * Runtime validates that the learner is answering the
+ * currently active exercise.
+ *
+ * Runtime does NOT evaluate the answer.
+ */
+
+export async function submitResponse(
+  response: LearnerResponse
+): Promise<RuntimeResult> {
+
+  const session =
+    await prisma.learningSession.findUnique({
+      where: {
+        id:
+          response.sessionId,
+      },
+    });
+
+
+  if (!session) {
+    throw new Error(
+      "Learning session not found."
+    );
+  }
+
+
+  const curriculum =
+    resolveCurriculum(
+      session.level ?? "",
+      session.day
+    );
+
+
+  const currentPosition:
+    RuntimePosition = {
+
+    block:
+      session.currentBlock ??
+      getInitialPosition(
+        curriculum.curriculum
+      ).block,
+
+    step:
+      session.currentStep ??
+      "exercise",
+  };
+
+
+  const content =
+    getBlockContent(
+      curriculum.curriculum,
+      currentPosition.block,
+      currentPosition.step
+    );
+
+
+  const exercise =
+    normalizeExercise(
+      content,
+      currentPosition.block,
+      currentPosition.step
+    );
+
+
+  /* ----------------------------------------------------------
+   * Verify exercise
+   * ----------------------------------------------------------
+   */
+
+  if (
+    response.exerciseId !==
+    exercise.id
+  ) {
+
+    throw new Error(
+      `Response belongs to "${response.exerciseId}" ` +
+      `but current exercise is "${exercise.id}".`
+    );
+  }
+
+
+  /* ----------------------------------------------------------
+   * Verify response type
+   * ----------------------------------------------------------
+   */
+
+  if (
+    exercise.response &&
+    exercise.response.type !==
+      "none" &&
+    exercise.response.type !==
+      response.type
+  ) {
+
+    throw new Error(
+      `Invalid response type "${response.type}". ` +
+      `Expected "${exercise.response.type}".`
+    );
+  }
+
+
+  const existingState =
+    readRuntimeState(
+      session.runtimeState
+    );
+
+
+  const updatedState:
+    RuntimeState = {
+
+    ...existingState,
+
+    position:
+      currentPosition,
+
+    status:
+      "PROCESSING_RESPONSE",
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+
+    exercise: {
+
+      exerciseId:
+        exercise.id,
+
+      status:
+        "PROCESSING_RESPONSE",
+
+      attempt:
+        response.attempt ?? 1,
+
+      responseType:
+        response.type,
+    },
+
+    data: {
+
+      ...(existingState.data ?? {}),
+
+      lastResponse: {
+
+        exerciseId:
+          response.exerciseId,
+
+        type:
+          response.type,
+
+        value:
+          response.value,
+
+        submittedAt:
+          response.submittedAt,
+
+        attempt:
+          response.attempt ?? 1,
+      },
+    },
+  };
+
+
+  await prisma.learningSession.update({
+
+    where: {
+      id:
+        session.id,
+    },
+
+    data: {
+  runtimeState:
+    toPrismaJson(updatedState),
+},
+  });
+
 
   return {
-    sessionId: session.id,
-    curriculumId: session.curriculumId,
-    block: currentBlock,
-    step: currentStep,
-    status: "WAITING_FOR_RESPONSE",
+
+    sessionId:
+      session.id,
+
+    curriculumId:
+      session.curriculumId,
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+
+    block:
+      currentPosition.block,
+
+    step:
+      currentPosition.step,
+
+    status:
+      "PROCESSING_RESPONSE",
+
     content,
+
+    exercise,
+
+    exerciseIndex:
+      session.currentExerciseIndex,
   };
 }
 
-// ============================================================
-// ADVANCE RUNTIME
-// ============================================================
+
+/* ============================================================
+ * PROCESS EXERCISE RESULT
+ * ============================================================
+ */
+
+export async function processExerciseResult(
+  sessionId: string,
+  result: ExerciseResult
+): Promise<RuntimeResult> {
+
+  const session =
+    await prisma.learningSession.findUnique({
+      where: {
+        id:
+          sessionId,
+      },
+    });
+
+
+  if (!session) {
+    throw new Error(
+      "Learning session not found."
+    );
+  }
+
+
+  switch (result.nextAction) {
+
+    case "retry":
+
+      return setRuntimeStatus(
+        session,
+        "WAITING_FOR_RESPONSE"
+      );
+
+
+    case "remediate":
+
+      /*
+       * Progression determines the remediation.
+       *
+       * Runtime simply becomes ready for the
+       * newly selected curriculum position.
+       */
+
+      return setRuntimeStatus(
+        session,
+        "READY"
+      );
+
+
+    case "continue":
+
+    case "increase_challenge":
+
+    case "decrease_challenge":
+
+      return advanceRuntime(
+        sessionId
+      );
+
+
+    case "complete_block":
+
+      return advanceRuntime(
+        sessionId
+      );
+
+
+    default:
+
+      return advanceRuntime(
+        sessionId
+      );
+  }
+}
+
+
+/* ============================================================
+ * ADVANCE RUNTIME
+ * ============================================================
+ */
 
 export async function advanceRuntime(
   sessionId: string
 ): Promise<RuntimeResult> {
-  // --------------------------------------------------------
-  // Get session
-  // --------------------------------------------------------
 
   const session =
     await prisma.learningSession.findUnique({
       where: {
-        id: sessionId,
+        id:
+          sessionId,
       },
     });
 
+
   if (!session) {
-    throw new Error("Learning session not found.");
-  }
-
-  // --------------------------------------------------------
-  // Resolve curriculum
-  // --------------------------------------------------------
-
-  const curriculum = resolveCurriculum(
-    session.level ?? "",
-    session.day
-  );
-
-  // --------------------------------------------------------
-  // Current position
-  // --------------------------------------------------------
-
-  const currentBlock =
-    session.currentBlock ?? "welcome";
-
-  const currentStep =
-    session.currentStep ?? "message";
-
-  // --------------------------------------------------------
-  // Determine next position
-  // --------------------------------------------------------
-
-  const next = getNextPosition(
-    curriculum.curriculum,
-    currentBlock,
-    currentStep
-  );
-
-  // --------------------------------------------------------
-  // Persist new runtime position
-  // --------------------------------------------------------
-
-  const runtimeState: RuntimeState = {
-    block: next.block,
-    step: next.step,
-    status: "WAITING_FOR_RESPONSE",
-  };
-
-  await prisma.learningSession.update({
-    where: {
-      id: session.id,
-    },
-
-    data: {
-      currentBlock: next.block,
-      currentStep: next.step,
-      runtimeState,
-    },
-  });
-
-  // --------------------------------------------------------
-  // Get next content
-  // --------------------------------------------------------
-
-  const content = getBlockContent(
-    curriculum.curriculum,
-    next.block,
-    next.step
-  );
-
-  return {
-    sessionId: session.id,
-    curriculumId: session.curriculumId,
-    block: next.block,
-    step: next.step,
-    status: "WAITING_FOR_RESPONSE",
-    content,
-  };
-}
-
-// ============================================================
-// DETERMINE NEXT POSITION
-// ============================================================
-
-function getNextPosition(
-  _curriculum: unknown,
-  currentBlock: string,
-  currentStep: string
-): RuntimePosition {
-  // --------------------------------------------------------
-  // Day 1 — Welcome → Diagnostic Introduction
-  // --------------------------------------------------------
-
-  if (
-    currentBlock === "welcome" &&
-    currentStep === "message"
-  ) {
-    return {
-      block: "diagnostic",
-      step: "introduction",
-    };
-  }
-
-  // --------------------------------------------------------
-  // No transition defined
-  // --------------------------------------------------------
-
-  throw new Error(
-    `No runtime transition defined for ${currentBlock}.${currentStep}.`
-  );
-}
-
-// ============================================================
-// GET BLOCK CONTENT
-// ============================================================
-
-function getBlockContent(
-  curriculum: unknown,
-  block: string,
-  step: string
-): unknown {
-  // --------------------------------------------------------
-  // Validate curriculum
-  // --------------------------------------------------------
-
-  if (
-    typeof curriculum !== "object" ||
-    curriculum === null
-  ) {
     throw new Error(
-      "Invalid curriculum structure."
+      "Learning session not found."
     );
   }
 
+
+  const curriculum =
+    resolveCurriculum(
+      session.level ?? "",
+      session.day
+    );
+
+
+  const currentPosition:
+    RuntimePosition = {
+
+    block:
+      session.currentBlock ??
+      getInitialPosition(
+        curriculum.curriculum
+      ).block,
+
+    step:
+      session.currentStep ??
+      "exercise",
+  };
+
+
+  const next =
+    getNextPosition(
+      curriculum.curriculum,
+      currentPosition.block
+    );
+
+
+  /* ----------------------------------------------------------
+   * Curriculum complete
+   * ----------------------------------------------------------
+   */
+
+  if (!next) {
+
+    return completeSession(
+      session.id,
+      curriculum.curriculum
+    );
+  }
+
+
+  const nextIndex =
+    session.currentExerciseIndex + 1;
+
+
+  const runtimeState:
+    RuntimeState = {
+
+    position:
+      next,
+
+    status:
+      "WAITING_FOR_RESPONSE",
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+
+    data:
+      readRuntimeState(
+        session.runtimeState
+      ).data,
+  };
+
+
+  await prisma.learningSession.update({
+
+    where: {
+      id:
+        session.id,
+    },
+
+    data: {
+
+      currentExerciseIndex:
+        nextIndex,
+
+      currentBlock:
+        next.block,
+
+      currentStep:
+        next.step,
+
+      runtimeState: toPrismaJson(runtimeState),
+    },
+  });
+
+
+  return buildRuntimeResult(
+    {
+      ...session,
+
+      currentExerciseIndex:
+        nextIndex,
+
+      currentBlock:
+        next.block,
+
+      currentStep:
+        next.step,
+    },
+
+    curriculum.curriculum,
+
+    next
+  );
+}
+
+
+/* ============================================================
+ * GET INITIAL POSITION
+ * ============================================================
+ *
+ * The first meaningful top-level curriculum block is used.
+ *
+ * Metadata such as:
+ *
+ *   id
+ *   meta
+ *
+ * is not treated as runtime content.
+ */
+
+function getInitialPosition(
+  curriculum: unknown
+): RuntimePosition {
+
   const data =
-    curriculum as Record<string, unknown>;
+    validateCurriculum(
+      curriculum
+    );
 
-  // --------------------------------------------------------
-  // Get block
-  // --------------------------------------------------------
 
-  const blockData = data[block];
+  const blockNames =
+    getRuntimeBlockNames(
+      data
+    );
+
 
   if (
-    typeof blockData !== "object" ||
-    blockData === null
+    blockNames.length === 0
+  ) {
+
+    throw new Error(
+      "Curriculum contains no runtime blocks."
+    );
+  }
+
+
+  const firstBlock =
+    blockNames[0];
+
+
+  return {
+
+    block:
+      firstBlock,
+
+    step:
+      getBlockStep(
+        data[firstBlock]
+      ),
+  };
+}
+
+
+/* ============================================================
+ * DETERMINE NEXT POSITION
+ * ============================================================
+ *
+ * IMPORTANT:
+ *
+ * Runtime traversal happens between TOP-LEVEL blocks.
+ *
+ * Properties inside an exercise block are never interpreted
+ * as runtime steps.
+ */
+
+function getNextPosition(
+  curriculum: unknown,
+  currentBlock: string
+): RuntimePosition | null {
+
+  const data =
+    validateCurriculum(
+      curriculum
+    );
+
+
+  const blockNames =
+    getRuntimeBlockNames(
+      data
+    );
+
+
+  const currentIndex =
+    blockNames.indexOf(
+      currentBlock
+    );
+
+
+  if (
+    currentIndex === -1
+  ) {
+
+    throw new Error(
+      `Curriculum block "${currentBlock}" not found.`
+    );
+  }
+
+
+  const nextBlock =
+    blockNames[
+      currentIndex + 1
+    ];
+
+
+  if (!nextBlock) {
+    return null;
+  }
+
+
+  return {
+
+    block:
+      nextBlock,
+
+    step:
+      getBlockStep(
+        data[nextBlock]
+      ),
+  };
+}
+
+
+/* ============================================================
+ * GET RUNTIME BLOCK NAMES
+ * ============================================================
+ *
+ * Only top-level curriculum blocks belong to runtime.
+ *
+ * Curriculum metadata is excluded.
+ */
+
+function getRuntimeBlockNames(
+  curriculum: CurriculumObject
+): string[] {
+
+  const excluded =
+    new Set([
+      "id",
+      "meta",
+      "metadata",
+      "version",
+      "level",
+      "day",
+      "curriculumId",
+    ]);
+
+
+  return Object.keys(
+    curriculum
+  ).filter(
+    (key) =>
+      !excluded.has(key)
+  );
+}
+
+
+/* ============================================================
+ * GET BLOCK STEP
+ * ============================================================
+ *
+ * Every top-level block is atomic.
+ *
+ * Teaching/message block:
+ *
+ *   step = message
+ *
+ * Exercise block:
+ *
+ *   step = exercise
+ */
+
+function getBlockStep(
+  blockData: unknown
+): string {
+
+  if (
+    isMessageBlock(
+      blockData
+    )
+  ) {
+
+    return "message";
+  }
+
+
+  return "exercise";
+}
+
+
+/* ============================================================
+ * GET BLOCK CONTENT
+ * ============================================================
+ *
+ * The entire top-level block is returned.
+ */
+
+function getCurriculumBlock(
+  curriculum: unknown,
+  block: string
+): unknown {
+
+  const data =
+    validateCurriculum(
+      curriculum
+    );
+
+  if (
+    !(block in data)
   ) {
     throw new Error(
       `Curriculum block "${block}" not found.`
     );
   }
 
-  const blockObject =
-    blockData as Record<string, unknown>;
+  return data[block];
+}
 
-  // --------------------------------------------------------
-  // Simple message block
-  // --------------------------------------------------------
+function getBlockContent(
+  curriculum: unknown,
+  block: string,
+  _step: string
+): unknown {
+
+  const data =
+    validateCurriculum(
+      curriculum
+    );
+
 
   if (
-    step === "message" &&
-    "type" in blockObject &&
-    "message" in blockObject
+    !(block in data)
   ) {
-    return blockObject;
-  }
 
-  // --------------------------------------------------------
-  // Get requested step
-  // --------------------------------------------------------
-
-  if (!(step in blockObject)) {
     throw new Error(
-      `Step "${step}" not found in block "${block}".`
+      `Curriculum block "${block}" not found.`
     );
   }
 
-  return blockObject[step];
+
+  return data[block];
+}
+
+
+/* ============================================================
+ * MESSAGE BLOCK DETECTION
+ * ============================================================
+ */
+
+function isMessageBlock(
+  value: unknown
+): boolean {
+
+  if (
+    typeof value !== "object" ||
+    value === null
+  ) {
+
+    return false;
+  }
+
+
+  const data =
+    value as Record<string, unknown>;
+
+
+  /*
+   * A curriculum teaching/message block has a message.
+   */
+
+  if (
+    typeof data.message === "string"
+  ) {
+
+    return true;
+  }
+
+
+  return false;
+}
+
+
+/* ============================================================
+ * NORMALIZE EXERCISE
+ * ============================================================
+ *
+ * Converts the curriculum block into the Exercise contract.
+ *
+ * Existing curriculum structures are supported without forcing
+ * the curriculum file to duplicate runtime metadata.
+ */
+
+function normalizeExercise(
+  content: unknown,
+  block: string,
+  step: string
+): Exercise {
+
+  if (
+    typeof content === "object" &&
+    content !== null
+  ) {
+
+    const data =
+      content as Record<string, unknown>;
+
+
+    /*
+     * Already conforms to Exercise contract.
+     */
+
+    if (
+      typeof data.id === "string" &&
+      typeof data.type === "string"
+    ) {
+
+      return data as Exercise;
+    }
+  }
+
+
+  /*
+   * Existing curriculum block.
+   */
+
+  if (
+    typeof content === "object" &&
+    content !== null
+  ) {
+
+    const data =
+      content as Record<string, unknown>;
+
+
+    const responseType =
+      getResponseType(
+        data
+      );
+
+
+    return {
+  id:
+    block,
+
+  type:
+    isExerciseType(data.type)
+      ? data.type
+      : "instruction",
+
+      title:
+        typeof data.title === "string"
+          ? data.title
+          : block,
+
+      content,
+
+      response: {
+
+        type:
+          responseType,
+
+        required:
+          responseType !== "none",
+      },
+    };
+  }
+
+
+  /*
+   * Fallback.
+   */
+
+  return {
+
+    id:
+      `${block}.${step}`,
+
+    type:
+      "message",
+
+    title:
+      block,
+
+    content,
+
+    response: {
+
+      type:
+        "none",
+
+      required:
+        false,
+    },
+  };
+}
+
+
+/* ============================================================
+ * GET RESPONSE TYPE
+ * ============================================================
+ */
+
+function getResponseType(
+  data: Record<string, unknown>
+): NonNullable<Exercise["response"]>["type"] {
+
+  if (
+    isResponseType(
+      data.responseType
+    )
+  ) {
+    return data.responseType;
+  }
+
+
+  if (
+    typeof data.response === "object" &&
+    data.response !== null
+  ) {
+
+    const response =
+      data.response as Record<string, unknown>;
+
+    if (
+      isResponseType(
+        response.type
+      )
+    ) {
+      return response.type;
+    }
+  }
+
+
+  if (
+    typeof data.message === "string"
+  ) {
+    return "none";
+  }
+if (
+  Array.isArray(data.questions) &&
+  data.questions.length > 0
+) {
+  return "text";
+}
+
+  return "none";
+}
+
+/* ============================================================
+ * BUILD RUNTIME RESULT
+ * ============================================================
+ */
+
+function buildRuntimeResult(
+  session: SessionRecord,
+  curriculum: unknown,
+  position: RuntimePosition
+): RuntimeResult {
+
+  const content =
+    getBlockContent(
+      curriculum,
+      position.block,
+      position.step
+    );
+
+
+  const messageBlock =
+    isMessageBlock(
+      content
+    );
+
+
+  const exercise =
+    messageBlock
+      ? undefined
+      : normalizeExercise(
+          content,
+          position.block,
+          position.step
+        );
+
+
+  const state =
+    readRuntimeState(
+      session.runtimeState
+    );
+
+
+  /*
+   * Persisted COMPLETED state must remain completed.
+   */
+
+  const status =
+    state.status === "COMPLETED"
+      ? "COMPLETED"
+      : messageBlock
+        ? "READY"
+        : "WAITING_FOR_RESPONSE";
+
+
+  return {
+
+    sessionId:
+      session.id,
+
+    curriculumId:
+      session.curriculumId,
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+
+    block:
+      position.block,
+
+    step:
+      position.step,
+
+    status,
+
+    content,
+
+    exercise,
+
+    exerciseIndex:
+      session.currentExerciseIndex,
+  };
+}
+
+
+/* ============================================================
+ * SET RUNTIME STATUS
+ * ============================================================
+ */
+
+async function setRuntimeStatus(
+  session: SessionRecord,
+  status: RuntimeStatus
+): Promise<RuntimeResult> {
+
+  const existing =
+    readRuntimeState(
+      session.runtimeState
+    );
+
+
+  const runtimeState:
+    RuntimeState = {
+
+    ...existing,
+
+    status,
+
+    position: {
+
+      block:
+        session.currentBlock ??
+        "welcome",
+
+      step:
+        session.currentStep ??
+        "message",
+    },
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+  };
+
+
+  await prisma.learningSession.update({
+
+    where: {
+      id:
+        session.id,
+    },
+
+    data: {
+      runtimeState: toPrismaJson(runtimeState),
+    },
+  });
+
+
+  return getRuntime(
+    session.id
+  );
+}
+
+
+/* ============================================================
+ * COMPLETE SESSION
+ * ============================================================
+ */
+
+async function completeSession(
+  sessionId: string,
+  curriculum: unknown
+): Promise<RuntimeResult> {
+
+  const session =
+    await prisma.learningSession.findUnique({
+      where: {
+        id:
+          sessionId,
+      },
+    });
+
+
+  if (!session) {
+    throw new Error(
+      "Learning session not found."
+    );
+  }
+
+
+  const completion =
+    getSessionCompletion(
+      curriculum
+    );
+
+
+  const runtimeState:
+    RuntimeState = {
+
+    position: {
+
+      block:
+        "completion",
+
+      step:
+        "message",
+    },
+
+    status:
+      "COMPLETED",
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+
+    completion,
+  };
+
+
+  await prisma.learningSession.update({
+
+    where: {
+      id:
+        sessionId,
+    },
+
+    data: {
+
+      status:
+        "COMPLETED",
+
+      completedAt:
+        new Date(),
+
+      currentBlock:
+        "completion",
+
+      currentStep:
+        "message",
+
+      runtimeState: toPrismaJson(runtimeState),
+    },
+  });
+
+
+  return {
+
+    sessionId,
+
+    curriculumId:
+      session.curriculumId,
+
+    track:
+      resolveLearningTrack(
+        session.mode
+      ),
+
+    block:
+      "completion",
+
+    step:
+      "message",
+
+    status:
+      "COMPLETED",
+
+    content:
+      completion,
+
+    exerciseIndex:
+      session.currentExerciseIndex,
+  };
+}
+
+
+/* ============================================================
+ * SESSION COMPLETION
+ * ============================================================
+ *
+ * Preserves the PRÜFI → FLIESI architecture.
+ */
+
+function getSessionCompletion(
+  curriculum: unknown
+): SessionCompletion {
+
+  if (
+    typeof curriculum === "object" &&
+    curriculum !== null
+  ) {
+
+    const data =
+      curriculum as CurriculumObject;
+
+
+    const completion =
+      data.completion;
+
+
+    if (
+      typeof completion === "object" &&
+      completion !== null
+    ) {
+
+      const completionData =
+        completion as CurriculumObject;
+
+
+      if (
+        "sessionCompletion" in
+        completionData
+      ) {
+
+        return completionData
+          .sessionCompletion as SessionCompletion;
+      }
+    }
+  }
+
+
+  return {
+
+    enabled:
+      true,
+
+    message:
+      "Tag abgeschlossen. Was möchtest du als Nächstes machen?",
+
+    choices: [
+
+      {
+        type:
+          "continue_prufi",
+
+        target:
+          "next_day",
+      },
+
+      {
+        type:
+          "practice_fliesi",
+
+        returnTo:
+          "next_day",
+      },
+    ],
+  };
+}
+
+
+/* ============================================================
+ * CHOOSE COMPLETION PATH
+ * ============================================================
+ */
+
+export async function chooseCompletionPath(
+  sessionId: string,
+
+  choice:
+    | "continue_prufi"
+    | "practice_fliesi"
+): Promise<RuntimeResult> {
+
+  const session =
+    await prisma.learningSession.findUnique({
+      where: {
+        id:
+          sessionId,
+      },
+    });
+
+
+  if (!session) {
+    throw new Error(
+      "Learning session not found."
+    );
+  }
+
+
+  /* ----------------------------------------------------------
+   * FLIESI
+   * ----------------------------------------------------------
+   */
+
+  if (
+    choice ===
+    "practice_fliesi"
+  ) {
+
+    const currentPosition:
+      RuntimePosition = {
+
+      block:
+        session.currentBlock ??
+        "completion",
+
+      step:
+        session.currentStep ??
+        "message",
+    };
+
+
+    const existing =
+      readRuntimeState(
+        session.runtimeState
+      );
+
+
+    const runtimeState:
+      RuntimeState = {
+
+      ...existing,
+
+      status:
+        "COMPLETED",
+
+      track:
+        "FLIESI",
+
+      returnPoint:
+        currentPosition,
+    };
+
+
+    await prisma.learningSession.update({
+
+      where: {
+        id:
+          sessionId,
+      },
+
+      data: {
+       runtimeState: toPrismaJson(runtimeState),
+      },
+    });
+
+
+    return {
+
+      sessionId,
+
+      curriculumId:
+        session.curriculumId,
+
+      track:
+        "FLIESI",
+
+      block:
+        "fliesi",
+
+      step:
+        "start",
+
+      status:
+        "READY",
+
+      content: {
+
+        type:
+          "track-switch",
+
+        target:
+          "FLIESI",
+
+        returnPoint:
+          currentPosition,
+      },
+
+      exerciseIndex:
+        session.currentExerciseIndex,
+    };
+  }
+
+
+  /* ----------------------------------------------------------
+   * CONTINUE PRÜFI
+   * ----------------------------------------------------------
+   *
+   * The progression engine determines the actual next day.
+   */
+
+  return {
+
+    sessionId,
+
+    curriculumId:
+      session.curriculumId,
+
+    track:
+      "PRUFI",
+
+    block:
+      "progression",
+
+    step:
+      "next",
+
+    status:
+      "READY",
+
+    content: {
+
+      type:
+        "continue-prufi",
+
+      action:
+        "resolve-next-day",
+    },
+
+    exerciseIndex:
+      session.currentExerciseIndex,
+  };
+}
+
+
+/* ============================================================
+ * LEARNING TRACK
+ * ============================================================
+ */
+
+function resolveLearningTrack(
+  mode: unknown
+): LearningTrack {
+
+  const value =
+    String(mode)
+      .toUpperCase();
+
+
+  if (
+    value.includes("FLIESI")
+  ) {
+
+    return "FLIESI";
+  }
+
+
+  return "PRUFI";
+}
+
+
+/* ============================================================
+ * READ RUNTIME STATE
+ * ============================================================
+ */
+
+function readRuntimeState(
+  value: unknown
+): RuntimeState {
+
+  if (
+    typeof value !== "object" ||
+    value === null
+  ) {
+
+    return {
+
+      position: {
+
+        block:
+          "welcome",
+
+        step:
+          "message",
+      },
+
+      status:
+        "READY",
+
+      track:
+        "PRUFI",
+
+      data: {},
+    };
+  }
+
+
+  return value as RuntimeState;
+}
+
+
+/* ============================================================
+ * VALIDATE CURRICULUM
+ * ============================================================
+ */
+
+function validateCurriculum(
+  curriculum: unknown
+): CurriculumObject {
+
+  if (
+    typeof curriculum !== "object" ||
+    curriculum === null
+  ) {
+
+    throw new Error(
+      "Invalid curriculum structure."
+    );
+  }
+
+
+  return curriculum as CurriculumObject;
 }

@@ -2,7 +2,21 @@ import { NextResponse } from "next/server";
 
 import { getCurrentSession } from "../../../../../../../lib/auth/session";
 import { prisma } from "../../../../../../../lib/db/prisma";
-import { advanceRuntime } from "../../../../../../../lib/learning/runtime-engine";
+
+import {
+  advanceLearningSession,
+  submitLearningResponse,
+} from "../../../../../../../lib/learning/learning-orchestrator";
+
+import type {
+  LearnerResponse,
+} from "../../../../../../../lib/learning/exercise-types";
+
+
+/* ============================================================
+ * TYPES
+ * ============================================================
+ */
 
 type RouteContext = {
   params: Promise<{
@@ -10,128 +24,441 @@ type RouteContext = {
   }>;
 };
 
+
+/* ============================================================
+ * POST
+ * ============================================================
+ *
+ * Supported actions:
+ *
+ *   CONTINUE
+ *   SUBMIT_RESPONSE
+ *
+ * CONTINUE
+ * ----------
+ * Used for informational/message content that does not require
+ * a learner answer.
+ *
+ * SUBMIT_RESPONSE
+ * ---------------
+ * Used for actual exercises.
+ *
+ * ============================================================
+ */
+
 export async function POST(
   request: Request,
   { params }: RouteContext
 ) {
-  try {
-    // --------------------------------------------------------
-    // Authentication
-    // --------------------------------------------------------
 
-    const authSession = await getCurrentSession();
+  try {
+
+    /* --------------------------------------------------------
+     * Authentication
+     * --------------------------------------------------------
+     */
+
+    const authSession =
+      await getCurrentSession();
+
 
     if (!authSession) {
+
       return NextResponse.json(
         {
           success: false,
-          error: "Not authenticated.",
+          error:
+            "Not authenticated.",
         },
-        { status: 401 }
+        {
+          status: 401,
+        }
       );
     }
 
-    // --------------------------------------------------------
-    // Session ID
-    // --------------------------------------------------------
 
-    const { sessionId } = await params;
+    /* --------------------------------------------------------
+     * Session ID
+     * --------------------------------------------------------
+     */
+
+    const { sessionId } =
+      await params;
+
 
     if (!sessionId) {
+
       return NextResponse.json(
         {
           success: false,
-          error: "Session ID is required.",
+          error:
+            "Session ID is required.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    // --------------------------------------------------------
-    // Verify session ownership
-    // --------------------------------------------------------
+
+    /* --------------------------------------------------------
+     * Verify session ownership
+     * --------------------------------------------------------
+     */
 
     const session =
       await prisma.learningSession.findUnique({
+
         where: {
-          id: sessionId,
+          id:
+            sessionId,
         },
+
         include: {
           learner: true,
         },
       });
 
+
     if (!session) {
+
       return NextResponse.json(
         {
           success: false,
-          error: "Learning session not found.",
+          error:
+            "Learning session not found.",
         },
-        { status: 404 }
+        {
+          status: 404,
+        }
       );
     }
+
 
     if (
       session.learner.userId !==
       authSession.user.id
     ) {
+
       return NextResponse.json(
         {
           success: false,
           error:
             "You do not have access to this session.",
         },
-        { status: 403 }
+        {
+          status: 403,
+        }
       );
     }
 
-    // --------------------------------------------------------
-    // Parse request
-    // --------------------------------------------------------
 
-    const body = await request.json();
+    /* --------------------------------------------------------
+     * Verify session is active
+     * --------------------------------------------------------
+     */
 
-    if (body.action !== "CONTINUE") {
+    if (
+      session.status !==
+      "IN_PROGRESS"
+    ) {
+
       return NextResponse.json(
         {
           success: false,
           error:
-            "Only CONTINUE is supported at this stage.",
+            "This learning session is no longer active.",
         },
-        { status: 400 }
+        {
+          status: 409,
+        }
       );
     }
 
-    // --------------------------------------------------------
-    // Advance runtime
-    // --------------------------------------------------------
 
-    const runtime =
-      await advanceRuntime(sessionId);
+    /* --------------------------------------------------------
+     * Parse request
+     * --------------------------------------------------------
+     */
 
-    // --------------------------------------------------------
-    // Response
-    // --------------------------------------------------------
+    let body: unknown;
 
-    return NextResponse.json({
-      success: true,
-      runtime,
-    });
+    try {
+
+      body =
+        await request.json();
+
+    } catch {
+
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Invalid JSON request body.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+
+    if (
+      typeof body !==
+      "object" ||
+      body === null
+    ) {
+
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Request body must be an object.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+
+    const data =
+      body as Record<
+        string,
+        unknown
+      >;
+
+
+    /* ========================================================
+     * CONTINUE
+     * ========================================================
+     *
+     * Used for messages/instructional content.
+     *
+     * Example:
+     *
+     *   welcome.message
+     *       ↓
+     *   CONTINUE
+     *       ↓
+     *   diagnostic.introduction
+     *
+     * ========================================================
+     */
+
+    if (
+      data.action ===
+      "CONTINUE"
+    ) {
+
+      const runtime =
+        await advanceLearningSession(
+          sessionId
+        );
+
+
+      return NextResponse.json(
+        {
+          success: true,
+
+          action:
+            "CONTINUE",
+
+          runtime,
+        },
+        {
+          status: 200,
+        }
+      );
+    }
+
+
+    /* ========================================================
+     * SUBMIT RESPONSE
+     * ========================================================
+     */
+
+    if (
+      data.action !==
+      "SUBMIT_RESPONSE"
+    ) {
+
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'Invalid action. Use "CONTINUE" or "SUBMIT_RESPONSE".',
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+
+    /* --------------------------------------------------------
+     * Validate response fields
+     * --------------------------------------------------------
+     */
+
+    if (
+      typeof data.exerciseId !==
+      "string" ||
+      data.exerciseId.length === 0
+    ) {
+
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "exerciseId is required.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+
+    if (
+      typeof data.type !==
+      "string" ||
+      data.type.length === 0
+    ) {
+
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Response type is required.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+
+    /* --------------------------------------------------------
+     * Construct LearnerResponse
+     * --------------------------------------------------------
+     *
+     * We deliberately keep value as unknown here.
+     *
+     * The exercise contract determines what shape of response
+     * is valid, while runtime/assessment handles the semantic
+     * processing.
+     * --------------------------------------------------------
+     */
+
+    const response =
+      buildLearnerResponse(
+        sessionId,
+        data
+      );
+
+
+    /* --------------------------------------------------------
+     * Submit through orchestrator
+     * --------------------------------------------------------
+     */
+
+    const result =
+      await submitLearningResponse(
+        response
+      );
+
+
+    /* --------------------------------------------------------
+     * Response
+     * --------------------------------------------------------
+     */
+
+    return NextResponse.json(
+      {
+        success: true,
+
+        action:
+          "SUBMIT_RESPONSE",
+
+        sessionId,
+
+        runtime:
+          result.runtime,
+
+        assessment:
+          result.assessment ?? null,
+
+        progression:
+          result.progression ?? null,
+      },
+      {
+        status: 200,
+      }
+    );
+
   } catch (error) {
+
     console.error(
       "Learning session response error:",
       error
     );
 
+
     return NextResponse.json(
       {
         success: false,
+
         error:
           error instanceof Error
             ? error.message
             : "Unable to process response.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
+}
+
+
+/* ============================================================
+ * BUILD LEARNER RESPONSE
+ * ============================================================
+ *
+ * Converts untrusted HTTP data into the LearnerResponse
+ * contract used by the learning engine.
+ *
+ * ============================================================
+ */
+
+function buildLearnerResponse(
+  sessionId: string,
+  data: Record<string, unknown>
+): LearnerResponse {
+
+  const response: LearnerResponse = {
+
+    sessionId,
+
+    exerciseId:
+      data.exerciseId as string,
+
+    type:
+      data.type as LearnerResponse["type"],
+
+    value:
+      data.value,
+
+    attempt:
+      typeof data.attempt === "number"
+        ? data.attempt
+        : 1,
+
+    submittedAt:
+  new Date().toISOString(),
+  };
+
+
+  return response;
 }

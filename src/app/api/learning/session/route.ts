@@ -10,7 +10,8 @@ export async function POST() {
     // Authentication
     // --------------------------------------------------------
 
-    const authSession = await getCurrentSession();
+    const authSession =
+      await getCurrentSession();
 
     if (!authSession) {
       return NextResponse.json(
@@ -22,7 +23,8 @@ export async function POST() {
       );
     }
 
-    const userId = authSession.user.id;
+    const userId =
+      authSession.user.id;
 
     // --------------------------------------------------------
     // Subscription access
@@ -35,7 +37,8 @@ export async function POST() {
       return NextResponse.json(
         {
           success: false,
-          error: "An active subscription is required.",
+          error:
+            "An active subscription is required.",
         },
         { status: 403 }
       );
@@ -52,20 +55,27 @@ export async function POST() {
       return NextResponse.json(
         {
           success: false,
-          error: "Learner profile not found.",
+          error:
+            "Learner profile not found.",
         },
         { status: 404 }
       );
     }
 
     // --------------------------------------------------------
-    // Start learning session
+    // Start / resume learning session
     // --------------------------------------------------------
 
-    const session =
+    const result =
       await startLearningSession(
         learnerProfile.id
       );
+
+    const session =
+      result.session;
+
+    const runtime =
+      result.runtime;
 
     // --------------------------------------------------------
     // Response
@@ -75,20 +85,50 @@ export async function POST() {
       {
         success: true,
 
+        resumed:
+          result.resumed,
+
         session: {
-          id: session.id,
+          id:
+            session.id,
+
           curriculumId:
             session.curriculumId,
-          level: session.level,
-          day: session.day,
-          mode: session.mode,
-          status: session.status,
+
+          level:
+            session.level,
+
+          day:
+            session.day,
+
+          mode:
+            session.mode,
+
+          status:
+            session.status,
+
           currentExerciseIndex:
             session.currentExerciseIndex,
-          startedAt: session.startedAt,
+
+          currentBlock:
+            session.currentBlock,
+
+          currentStep:
+            session.currentStep,
+
+          startedAt:
+            session.startedAt,
         },
+
+        runtime,
       },
-      { status: 201 }
+
+      {
+        status:
+          result.resumed
+            ? 200
+            : 201,
+      }
     );
   } catch (error) {
     console.error(
@@ -99,12 +139,16 @@ export async function POST() {
     return NextResponse.json(
       {
         success: false,
+
         error:
           error instanceof Error
             ? error.message
             : "Unable to start learning session.",
       },
-      { status: 500 }
+
+      {
+        status: 500,
+      }
     );
   }
 }
