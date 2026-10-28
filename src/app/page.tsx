@@ -1,8 +1,13 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
 export default function Home() {
+  const router = useRouter();
+
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-10">
       <div className="mx-auto flex min-h-[90vh] max-w-5xl flex-col">
-
         {/* Header */}
         <header className="flex items-center justify-between">
           <div>
@@ -14,9 +19,14 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard")}
+            aria-label="Zum Dashboard"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700 transition hover:bg-slate-300"
+          >
             W
-          </div>
+          </button>
         </header>
 
         {/* Welcome */}
@@ -40,22 +50,21 @@ export default function Home() {
 
         {/* Learning modes */}
         <section className="mt-12 grid gap-5 sm:grid-cols-2">
-
-          {/* Learn */}
-          <button className="group rounded-2xl bg-slate-900 p-7 text-left text-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <button
+            type="button"
+            onClick={() => router.push("/learn")}
+            className="group rounded-2xl bg-slate-900 p-7 text-left text-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+          >
             <div className="flex items-start justify-between">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-xl">
                 📚
               </div>
-
               <span className="text-white/50 transition group-hover:translate-x-1">
                 →
               </span>
             </div>
 
-            <h3 className="mt-8 text-2xl font-semibold">
-              Lernen
-            </h3>
+            <h3 className="mt-8 text-2xl font-semibold">Lernen</h3>
 
             <p className="mt-2 max-w-sm leading-6 text-white/70">
               Neue Inhalte verstehen, Grammatik lernen und deinen
@@ -63,13 +72,15 @@ export default function Home() {
             </p>
           </button>
 
-          {/* Perform */}
-          <button className="group rounded-2xl border border-slate-200 bg-white p-7 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <button
+            type="button"
+            onClick={() => router.push("/learn?mode=practice")}
+            className="group rounded-2xl border border-slate-200 bg-white p-7 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+          >
             <div className="flex items-start justify-between">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-xl">
                 🎯
               </div>
-
               <span className="text-slate-400 transition group-hover:translate-x-1">
                 →
               </span>
@@ -84,7 +95,6 @@ export default function Home() {
               Prüfungssituationen an.
             </p>
           </button>
-
         </section>
 
         {/* Progress */}
@@ -94,15 +104,11 @@ export default function Home() {
               <p className="text-sm font-medium text-slate-500">
                 Dein Lernfortschritt
               </p>
-
               <p className="mt-1 text-xl font-semibold text-slate-900">
                 Bereit für den Start
               </p>
             </div>
-
-            <span className="text-sm font-medium text-slate-500">
-              0%
-            </span>
+            <span className="text-sm font-medium text-slate-500">0%</span>
           </div>
 
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
@@ -114,7 +120,6 @@ export default function Home() {
         <footer className="mt-auto pt-12 text-center text-sm text-slate-400">
           PRÜFI · Deutsch lernen. Verstehen. Anwenden.
         </footer>
-
       </div>
     </main>
   );

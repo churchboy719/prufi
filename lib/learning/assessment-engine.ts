@@ -41,6 +41,10 @@
  * ============================================================
  */
 
+import {
+  isStructuredComprehensionExercise,
+} from "./exercise-types";
+
 import type {
   Exercise,
   LearnerResponse,
@@ -174,7 +178,7 @@ export function assessResponse(
    */
 
   if (
-  exercise.type === "reading"
+  isStructuredComprehensionExercise(exercise)
 ) {
 
   return assessReadingResponse(
@@ -432,6 +436,10 @@ function assessReadingResponse(
   const content =
     exercise.content;
 
+  const taskLabel =
+    exercise.type === "listening"
+      ? "Höraufgabe"
+      : "Leseaufgabe";
 
   if (
     !isRecord(content) ||
@@ -452,7 +460,7 @@ function assessReadingResponse(
       evidence: [],
 
       feedback:
-        "Die Leseaufgabe konnte nicht ausgewertet werden.",
+        `Die ${taskLabel} konnte nicht ausgewertet werden.`,
 
       nextAction:
         "retry",
@@ -537,6 +545,25 @@ function assessReadingResponse(
   const completed =
     answered === questions.length;
 
+  const lessonMeta = exercise as Exercise & {
+    recordOnly?: boolean;
+    neutralFeedback?: string;
+  };
+
+  if (
+    lessonMeta.recordOnly &&
+    completed
+  ) {
+    return {
+      exerciseId: exercise.id,
+      responseType: response.type,
+      completed: true,
+      evidence: [],
+      feedback: "Deine Auswahl ist gespeichert.",
+      nextAction: "continue",
+    };
+  }
+
 
   if (
     !completed
@@ -556,7 +583,7 @@ function assessReadingResponse(
       evidence: [],
 
       feedback:
-        "Bitte beantworte alle Fragen.",
+        `Bitte beantworte alle Fragen der ${taskLabel}.`,
 
       nextAction:
         "retry",
@@ -571,22 +598,42 @@ function assessReadingResponse(
 
   const questionsWithKeys =
     questions.filter(
-      question =>
-        isRecord(question) &&
+     question =>
+       isRecord(question) &&
         getQuestionAnswer(
           question
         ) !== undefined
     );
 
 
-  const keyCount =
-    questionsWithKeys.length;
+  //const keyCount =
+   // questionsWithKeys.length;
 
 
-  const score =
-    keyCount > 0
-      ? correct / keyCount
-      : undefined;
+  //const score =
+    //keyCount > 0
+     // ? correct / keyCount
+      //: undefined;
+
+    
+  const keyCount = questionsWithKeys.length;
+
+  // Every reading question must have an answer key.
+  // Never report a partial score as a complete assessment.
+  if (keyCount !== questions.length) {
+    return {
+      exerciseId: exercise.id,
+      responseType: response.type,
+      completed: false,
+      evidence: [],
+      feedback:
+        `Diese ${taskLabel} ist noch nicht vollständig für eine objektive Bewertung eingerichtet.`,
+      nextAction: "retry",
+    };
+  }
+
+  const score = correct / keyCount;
+  
 
 
   const performance:
@@ -643,6 +690,10 @@ function assessReadingResponse(
                 : "Reading response recorded; no complete answer key available."
             )
         ),
+
+    feedback:
+      lessonMeta.neutralFeedback ??
+      "Die passende Antwort steht auf der nächsten Seite.",
 
     nextAction:
       "continue",

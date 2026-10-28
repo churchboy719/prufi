@@ -276,7 +276,11 @@ export async function startLearningSession(
    * ----------------------------------------------------------
    */
 
-  if (existingSession) {
+  if (
+    existingSession &&
+    existingSession.curriculumId ===
+      resolvedCurriculum.id
+  ) {
 
     const runtime =
       await initializeRuntime(
@@ -294,6 +298,23 @@ export async function startLearningSession(
       resumed:
         true,
     };
+  }
+
+
+  if (existingSession) {
+
+    await prisma.learningSession.update({
+
+      where: {
+        id:
+          existingSession.id,
+      },
+
+      data: {
+        status:
+          "ABANDONED",
+      },
+    });
   }
 
 

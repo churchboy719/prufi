@@ -872,6 +872,22 @@ export type ExerciseResult = {
 
   feedback?: string;
 
+    /**
+   * Whether the response was successfully evaluated.
+   */
+  assessmentStatus?:
+    | "assessed"
+    | "pending"
+    | "unavailable"
+    | "invalid";
+
+  /**
+   * Which assessment method produced the result.
+   */
+  assessmentMethod?:
+    | "deterministic"
+    | "ai";
+
   /**
    * Recommended next runtime action.
    */
@@ -1146,3 +1162,17 @@ export function isCompletion(
 
   return content.kind === "completion";
 }
+
+/**
+ * Reading and listening tasks that collect one answer per question.
+ * The response value is an object keyed by question id.
+ */
+export function isStructuredComprehensionExercise(
+  exercise: { type?: string | null }
+): boolean {
+  return (
+    exercise.type === "reading" ||
+    exercise.type === "listening"
+  );
+}
+

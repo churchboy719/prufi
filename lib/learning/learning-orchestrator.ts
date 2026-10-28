@@ -44,11 +44,14 @@ import {
   submitResponse as submitRuntimeResponse,
   processExerciseResult,
   advanceRuntime,
+  recoverFromAssessmentFailure,
   chooseCompletionPath,
+  rememberLearnerSelection,
 } from "./runtime-engine";
 
 import {
   processResponse,
+  getExerciseForSession,
 } from "./response-engine";
 
 import {
@@ -64,10 +67,18 @@ import {
   recordProgression,
 } from "./progression-engine";
 
+import {
+  isStructuredComprehensionExercise,
+} from "./exercise-types";
+
 import type {
   LearnerResponse,
   ExerciseResult,
 } from "./exercise-types";
+
+import {
+  assessOpenTextWithAI,
+} from "./ai-language-assessment";
 
 
 /* ============================================================
@@ -89,6 +100,8 @@ export type LearningPipelineResult = {
         typeof getRuntime
       >
     >;
+
+    attemptId?: string;
 
   assessment?:
     ExerciseResult;
@@ -217,19 +230,75 @@ export async function submitLearningResponse(
    * ----------------------------------------------------------
    */
 
-  const assessment =
-    assessResponse({
+  
 
-      exercise:
-        runtimeSubmission.exercise,
+let assessment: ExerciseResult;
 
+const requiresAiAssessment =
+  response.type === "text" &&
+  !isStructuredComprehensionExercise(
+    runtimeSubmission.exercise
+  );
+
+if (requiresAiAssessment) {
+  try {
+    assessment = await assessOpenTextWithAI({
+      exercise: runtimeSubmission.exercise,
       response,
-
-      processed:
-        normalizeProcessedResponse(
-          processedResponse
-        ),
     });
+
+    assessment = {
+      ...assessment,
+      assessmentStatus: "assessed",
+      assessmentMethod: "ai",
+    };
+ 
+} catch (error) {
+  console.error(
+    "PRÜFI AI assessment unavailable:",
+    error
+  );
+
+  // Preserve the saved attempt without inventing an assessment.
+  const runtime = await recoverFromAssessmentFailure(
+    session.id
+  );
+
+  return {
+    sessionId: session.id,
+    attemptId: processedResponse.attemptId,
+    status: runtime.status,
+    runtime,
+    assessment: {
+      exerciseId: response.exerciseId,
+      responseType: response.type,
+      completed: false,
+      evidence: [],
+      feedback:
+        "Die Sprachbewertung ist momentan nicht verfügbar. " +
+        "Deine Antwort wurde gespeichert, aber noch nicht bewertet. " +
+        "Bitte versuche es später erneut.",
+      nextAction: "continue",
+      assessmentStatus: "unavailable",
+    },
+  };
+}
+
+} else {
+  assessment = assessResponse({
+    exercise: runtimeSubmission.exercise,
+    response,
+    processed: normalizeProcessedResponse(
+      processedResponse
+    ),
+  });
+
+  assessment = {
+    ...assessment,
+    assessmentStatus: "assessed",
+    assessmentMethod: "deterministic",
+  };
+}
 
 
   /* ----------------------------------------------------------
@@ -241,100 +310,55 @@ export async function submitLearningResponse(
    * ----------------------------------------------------------
    */
 
-  const attempt =
-    await prisma.exerciseAttempt.findFirst({
+  
+  const attemptId = processedResponse.attemptId;
 
+  let assessmentResultId: string | undefined;
+
+  const assessmentResult =
+    await prisma.assessmentResult.upsert({
       where: {
-
-        sessionId:
-          session.id,
-
-        exerciseId:
-          response.exerciseId,
+        attemptId,
       },
 
-      orderBy: {
+      create: {
+        learnerId: session.learnerId,
+        attemptId,
 
-        createdAt:
-          "desc",
+        score: assessment.score ?? 0,
+
+        passed: assessment.correct === true,
+
+        mastery: isMastery(assessment),
+
+        feedback: normalizeFeedback(
+          assessment.feedback
+        ),
+
+        details: buildAssessmentDetails(
+          assessment
+        ),
+      },
+
+      update: {
+        score: assessment.score ?? 0,
+
+        passed: assessment.correct === true,
+
+        mastery: isMastery(assessment),
+
+        feedback: normalizeFeedback(
+          assessment.feedback
+        ),
+
+        details: buildAssessmentDetails(
+          assessment
+        ),
       },
     });
 
+  assessmentResultId = assessmentResult.id;
 
-  let assessmentResultId:
-    string | undefined;
-
-
-  if (attempt) {
-
-    const assessmentResult =
-      await prisma.assessmentResult.upsert({
-
-        where: {
-
-          attemptId:
-            attempt.id,
-        },
-
-        create: {
-
-          learnerId:
-            session.learnerId,
-
-          attemptId:
-            attempt.id,
-
-          score:
-            assessment.score ?? 0,
-
-          passed:
-            assessment.correct === true,
-
-          mastery:
-            isMastery(
-              assessment
-            ),
-
-          feedback:
-  normalizeFeedback(
-    assessment.feedback
-  ),
-
-          details:
-            buildAssessmentDetails(
-              assessment
-            ),
-        },
-
-        update: {
-
-          score:
-            assessment.score ?? 0,
-
-          passed:
-            assessment.correct === true,
-
-          mastery:
-            isMastery(
-              assessment
-            ),
-
-          feedback:
-  normalizeFeedback(
-    assessment.feedback
-  ),
-
-          details:
-            buildAssessmentDetails(
-              assessment
-            ),
-        },
-      });
-
-
-    assessmentResultId =
-      assessmentResult.id;
-  }
 
 
   /* ----------------------------------------------------------
@@ -403,6 +427,14 @@ export async function submitLearningResponse(
    * ----------------------------------------------------------
    */
 
+  await rememberLearnerSelection(
+    session.id,
+    runtimeSubmission.exercise as {
+      selectionKey?: string;
+    },
+    response.value
+  );
+
   const runtime =
     await processExerciseResult(
 
@@ -427,6 +459,181 @@ export async function submitLearningResponse(
     progression,
   };
 }
+
+
+export async function retrySavedAssessment(
+  attemptId: string
+) {
+  const attempt = await prisma.exerciseAttempt.findUnique({
+    where: { id: attemptId },
+    include: {
+      session: true,
+      assessmentResult: true,
+    },
+  });
+
+  if (!attempt) {
+    throw new Error("Saved exercise attempt not found.");
+  }
+
+  // A completed assessment must not be processed again.
+  if (attempt.assessmentResult) {
+    throw new Error(
+      "This attempt already has an assessment result."
+    );
+  }
+
+  if (!attempt.answer || typeof attempt.answer !== "object") {
+    throw new Error("The saved answer is missing or invalid.");
+  }
+
+  const savedAnswer = attempt.answer as {
+    type?: unknown;
+    value?: unknown;
+    rawValue?: unknown;
+    submittedAt?: unknown;
+    attempt?: unknown;
+  };
+
+  if (
+    savedAnswer.type !== "text" ||
+    typeof savedAnswer.value !== "string"
+  ) {
+    throw new Error(
+      "This recovery function supports saved text answers only."
+    );
+  }
+
+  const session = attempt.session;
+
+  if (session.status !== "IN_PROGRESS") {
+    throw new Error(
+      "The learning session is not active."
+    );
+  }
+
+  const exercise = await getExerciseForSession(session.id);
+
+  if (exercise.id !== attempt.exerciseId) {
+    throw new Error(
+      "The saved attempt does not match the current exercise."
+    );
+  }
+
+  const response: LearnerResponse = {
+    sessionId: session.id,
+    exerciseId: attempt.exerciseId,
+    type: "text",
+    value: savedAnswer.value,
+    attempt:
+      typeof savedAnswer.attempt === "number"
+        ? savedAnswer.attempt
+        : 1,
+    submittedAt:
+      typeof savedAnswer.submittedAt === "string"
+        ? savedAnswer.submittedAt
+        : attempt.submittedAt.toISOString(),
+  };
+
+  // Retry the assessment only. Do not create another attempt.
+ 
+  // Retry the assessment only. Do not create another attempt.
+  let assessment: ExerciseResult;
+
+  try {
+    assessment = await assessOpenTextWithAI({
+      exercise,
+      response,
+    });
+  } catch (error) {
+    // Keep the saved answer and allow the learner to retry later.
+    console.error(
+      "[PRÜFI] Assessment retry failed:",
+      error
+    );
+
+    const unavailableAssessment: ExerciseResult = {
+  exerciseId: attempt.exerciseId,
+  responseType: "text",
+  completed: false,
+  correct: false,
+  score: 0,
+  feedback:
+    "Die Sprachbewertung ist momentan nicht verfügbar. Deine Antwort bleibt gespeichert. Bitte versuche es später erneut.",
+  evidence: [],
+  nextAction: "retry",
+  assessmentStatus: "unavailable",
+  assessmentMethod: "ai",
+};
+
+    const runtime = await recoverFromAssessmentFailure(
+      session.id
+    );
+
+    return {
+      sessionId: session.id,
+      status: runtime.status,
+      runtime,
+      assessment: unavailableAssessment,
+      progression: null,
+      recoveredAttemptId: attempt.id,
+      attemptId: attempt.id,
+    };
+  }
+
+
+  const assessedResult: ExerciseResult = {
+    ...assessment,
+    assessmentStatus: "assessed",
+    assessmentMethod: "ai",
+  };
+
+  const assessmentResult = await prisma.assessmentResult.create({
+    data: {
+      learnerId: attempt.learnerId,
+      attemptId: attempt.id,
+      score: assessedResult.score ?? 0,
+      passed: assessedResult.correct === true,
+      mastery: isMastery(assessedResult),
+      feedback: normalizeFeedback(assessedResult.feedback),
+      details: buildAssessmentDetails(assessedResult),
+    },
+  });
+
+  await updateLearnerState({
+    learnerId: attempt.learnerId,
+    exerciseId: attempt.exerciseId,
+    result: assessedResult,
+  });
+
+  const progression = await determineProgression({
+    learnerId: attempt.learnerId,
+    exerciseId: attempt.exerciseId,
+    result: assessedResult,
+  });
+
+  await recordProgression(
+    attempt.learnerId,
+    attempt.exerciseId,
+    progression,
+    assessmentResult.id
+  );
+
+  const runtime = await processExerciseResult(
+    session.id,
+    assessedResult
+  );
+
+  return {
+    sessionId: session.id,
+    status: runtime.status,
+    runtime,
+    assessment: assessedResult,
+    progression,
+    recoveredAttemptId: attempt.id,
+  };
+}
+
 
 
 /* ============================================================

@@ -245,6 +245,8 @@ type CurriculumObject =
 type SessionRecord = {
   id: string;
 
+  learnerId?: string;
+
   curriculumId: string;
 
   currentExerciseIndex: number;
@@ -297,7 +299,11 @@ export async function initializeRuntime(
 
     if (
     session.currentBlock &&
-    session.currentStep
+    session.currentStep &&
+    blockExists(
+      curriculum.curriculum,
+      session.currentBlock
+    )
   ) {
     const storedPosition: RuntimePosition = {
       block: session.currentBlock,
@@ -369,14 +375,14 @@ export async function initializeRuntime(
           },
         });
 
-      return buildRuntimeResult(
+      return await buildRuntimeResult(
         updatedSession,
         curriculum.curriculum,
         normalizedPosition
       );
     }
 
-    return buildRuntimeResult(
+    return await buildRuntimeResult(
       session,
       curriculum.curriculum,
       normalizedPosition
@@ -438,7 +444,7 @@ export async function initializeRuntime(
   });
 
 
-  return buildRuntimeResult(
+  return await buildRuntimeResult(
     {
       ...session,
 
@@ -507,7 +513,7 @@ export async function getRuntime(
         );
 
 
-  return buildRuntimeResult(
+  return await buildRuntimeResult(
     session,
     curriculum.curriculum,
     position
@@ -568,10 +574,13 @@ export async function submitResponse(
 
 
   const content =
-    getBlockContent(
-      curriculum.curriculum,
-      currentPosition.block,
-      currentPosition.step
+    filterLessonContent(
+      getBlockContent(
+        curriculum.curriculum,
+        currentPosition.block,
+        currentPosition.step
+      ),
+      readSelections(session.runtimeState)
     );
 
 
@@ -856,7 +865,10 @@ export async function advanceRuntime(
   const next =
     getNextPosition(
       curriculum.curriculum,
-      currentPosition.block
+      currentPosition.block,
+      readSelections(
+        session.runtimeState
+      )
     );
 
 
@@ -922,7 +934,7 @@ export async function advanceRuntime(
   });
 
 
-  return buildRuntimeResult(
+  return await buildRuntimeResult(
     {
       ...session,
 
@@ -1000,6 +1012,490 @@ function getInitialPosition(
 }
 
 
+export function readSelections(
+  runtimeState: unknown
+): Record<string, string[]> {
+  const data = readRuntimeState(runtimeState).data ?? {};
+  const selections: Record<string, string[]> = {};
+
+  for (const [key, value] of Object.entries(data)) {
+    if (
+      Array.isArray(value) &&
+      value.every((item) => typeof item === "string")
+    ) {
+      selections[key] = value;
+    }
+  }
+
+  return selections;
+}
+
+function isSelectionEmpty(
+  selections: Record<string, string[]>,
+  key: string
+): boolean {
+  const value = selections[key];
+  return !Array.isArray(value) || value.length === 0;
+}
+
+function shouldSkipBlock(
+  blockData: unknown,
+  selections: Record<string, string[]>
+): boolean {
+  if (
+    typeof blockData !== "object" ||
+    blockData === null
+  ) {
+    return false;
+  }
+
+  const gate = (blockData as { gate?: unknown }).gate;
+
+  if (
+    typeof gate !== "object" ||
+    gate === null
+  ) {
+    return false;
+  }
+
+  const rule = gate as {
+    requires?: unknown;
+    requiresAny?: unknown;
+    onlyWhenEmpty?: unknown;
+  };
+
+  if (Array.isArray(rule.requires)) {
+    const keys = rule.requires.filter(
+      (item): item is string => typeof item === "string"
+    );
+
+    if (keys.some((key) => isSelectionEmpty(selections, key))) {
+      return true;
+    }
+  }
+
+  if (Array.isArray(rule.requiresAny)) {
+    const keys = rule.requiresAny.filter(
+      (item): item is string => typeof item === "string"
+    );
+
+    if (
+      keys.length > 0 &&
+      keys.every((key) => isSelectionEmpty(selections, key))
+    ) {
+      return true;
+    }
+  }
+
+  if (Array.isArray(rule.onlyWhenEmpty)) {
+    const keys = rule.onlyWhenEmpty.filter(
+      (item): item is string => typeof item === "string"
+    );
+
+    if (keys.some((key) => !isSelectionEmpty(selections, key))) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function selectedSet(
+  selections: Record<string, string[]>,
+  keys: string[]
+): Set<string> {
+  const result = new Set<string>();
+
+  for (const key of keys) {
+    for (const item of selections[key] ?? []) {
+      result.add(item);
+    }
+  }
+
+  return result;
+}
+
+function asObject(
+  value: unknown
+): Record<string, unknown> | null {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    Array.isArray(value)
+  ) {
+    return null;
+  }
+
+  return value as Record<string, unknown>;
+}
+
+function glossLine(
+  gloss: unknown,
+  supportLanguage: string
+): string {
+  const record = asObject(gloss);
+
+  if (!record) {
+    return "";
+  }
+
+  const preferred = record[supportLanguage];
+  const english = record.en;
+  const text =
+    typeof preferred === "string"
+      ? preferred
+      : typeof english === "string"
+        ? english
+        : "";
+
+  return text;
+}
+
+function supportLabel(
+  supportLanguage: string
+): string {
+  switch (supportLanguage) {
+    case "fr":
+      return "Französisch";
+    case "es":
+      return "Spanisch";
+    case "tr":
+      return "Türkisch";
+    case "ar":
+      return "Arabisch";
+    default:
+      return "Englisch";
+  }
+}
+
+function personalizeBlock(
+  content: unknown,
+  curriculum: unknown,
+  selections: Record<string, string[]>,
+  supportLanguage: string
+): unknown {
+  const block = asObject(content);
+
+  if (!block) {
+    return content;
+  }
+
+  const kind = block.kind;
+
+  if (kind === "glossary") {
+    const selectionKey =
+      typeof block.selectionKey === "string"
+        ? block.selectionKey
+        : "";
+    const chosen = new Set(selections[selectionKey] ?? []);
+    const items = Array.isArray(block.items) ? block.items : [];
+    const lines = items.flatMap((item) => {
+      const record = asObject(item);
+
+      if (!record || typeof record.id !== "string") {
+        return [];
+      }
+
+      if (!chosen.has(record.id)) {
+        return [];
+      }
+
+      const title =
+        typeof record.title === "string"
+          ? record.title
+          : record.id;
+      const direct = glossLine(record.gloss, supportLanguage);
+      const past = glossLine(record.past, supportLanguage);
+      const synonyms = Array.isArray(record.germanSynonyms)
+        ? record.germanSynonyms.filter(
+            (entry): entry is string => typeof entry === "string"
+          )
+        : [];
+
+      const parts = [
+        title,
+        direct
+          ? `${supportLabel(supportLanguage)}: ${direct}`
+          : "",
+        past
+          ? `Vergangenheit, ${supportLabel(supportLanguage)}: ${past}`
+          : "",
+        synonyms.length > 0
+          ? `Auf Deutsch auch: ${synonyms.join(", ")}`
+          : "",
+      ].filter((part) => part.length > 0);
+
+      return [parts.join("\n")];
+    });
+
+    return {
+      ...block,
+      message:
+        lines.join("\n\n") ||
+        "Für diese Auswahl gibt es nichts Neues zu zeigen.",
+    };
+  }
+
+  if (kind === "answer-key") {
+    const source =
+      typeof block.source === "string" ? block.source : "";
+    const curriculumRecord = asObject(curriculum);
+    const sourceBlock = asObject(curriculumRecord?.[source]);
+    const exercise = asObject(sourceBlock?.exercise);
+    const exerciseContent = asObject(exercise?.content);
+    const questions = Array.isArray(exerciseContent?.questions)
+      ? exerciseContent.questions
+      : [];
+    const filter = asObject(exercise?.selectionFilter);
+    const filterKeys = Array.isArray(filter?.anyOf)
+      ? filter.anyOf.filter(
+          (item): item is string => typeof item === "string"
+        )
+      : [];
+    const allowed =
+      filterKeys.length > 0
+        ? selectedSet(selections, filterKeys)
+        : null;
+
+    const lines = questions.flatMap((question) => {
+      const record = asObject(question);
+
+      if (!record || typeof record.correctAnswer !== "string") {
+        if (
+          record &&
+          Array.isArray(record.correctAnswer)
+        ) {
+          const itemId =
+            typeof record.itemId === "string" ? record.itemId : "";
+
+          if (allowed && itemId && !allowed.has(itemId)) {
+            return [];
+          }
+
+          const prompt =
+            typeof record.question === "string"
+              ? record.question
+              : "Auswahl";
+          const answers = record.correctAnswer.filter(
+            (item): item is string => typeof item === "string"
+          );
+
+          return [
+            `${prompt}\nPassend: ${answers.join(", ")}`,
+          ];
+        }
+
+        return [];
+      }
+
+      const itemId =
+        typeof record.itemId === "string" ? record.itemId : "";
+
+      if (allowed && itemId && !allowed.has(itemId)) {
+        return [];
+      }
+
+      const prompt =
+        typeof record.question === "string"
+          ? record.question
+          : "Frage";
+      const explanation =
+        typeof record.explanation === "string"
+          ? `\n${record.explanation}`
+          : "";
+
+      return [
+        `${prompt}\nPassend: ${record.correctAnswer}${explanation}`,
+      ];
+    });
+
+    return {
+      ...block,
+      type: "message",
+      message: lines.join("\n\n"),
+    };
+  }
+
+  return filterLessonContent(content, selections);
+}
+
+export function filterLessonContent(
+  content: unknown,
+  selections: Record<string, string[]>
+): unknown {
+  const block = asObject(content);
+  const exercise = asObject(block?.exercise);
+
+  if (!block || !exercise) {
+    return content;
+  }
+
+  const filter = asObject(exercise.selectionFilter);
+  const exerciseContent = asObject(exercise.content);
+  const questions = Array.isArray(exerciseContent?.questions)
+    ? exerciseContent.questions
+    : null;
+
+  if (!filter || !exerciseContent || !questions) {
+    return content;
+  }
+
+  const filterKeys = Array.isArray(filter.anyOf)
+    ? filter.anyOf.filter(
+        (item): item is string => typeof item === "string"
+      )
+    : [];
+  const allowed = selectedSet(selections, filterKeys);
+  const visible = questions.filter((question) => {
+    const record = asObject(question);
+    const itemId =
+      record && typeof record.itemId === "string"
+        ? record.itemId
+        : "";
+
+    if (!itemId) {
+      return true;
+    }
+
+    return allowed.has(itemId);
+  });
+
+  return {
+    ...block,
+    exercise: {
+      ...exercise,
+      content: {
+        ...exerciseContent,
+        questions: visible,
+      },
+    },
+  };
+}
+
+function stripAnswerKeys(
+  content: unknown
+): unknown {
+  const block = asObject(content);
+  const exercise = asObject(block?.exercise);
+  const exerciseContent = asObject(exercise?.content);
+
+  if (!block || !exercise || !exerciseContent) {
+    return content;
+  }
+
+  if (!Array.isArray(exerciseContent.questions)) {
+    return content;
+  }
+
+  return {
+    ...block,
+    exercise: {
+      ...exercise,
+      content: {
+        ...exerciseContent,
+        questions: exerciseContent.questions.map((question) => {
+          const record = asObject(question);
+
+          if (!record) {
+            return question;
+          }
+
+          const {
+            correctAnswer: _correctAnswer,
+            explanation: _explanation,
+            ...rest
+          } = record;
+
+          return rest;
+        }),
+      },
+    },
+  };
+}
+
+export async function rememberLearnerSelection(
+  sessionId: string,
+  exercise: {
+    selectionKey?: string;
+  },
+  value: unknown
+): Promise<void> {
+  if (typeof exercise.selectionKey !== "string") {
+    return;
+  }
+
+  const picked: string[] = [];
+
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  ) {
+    for (const entry of Object.values(value)) {
+      if (
+        Array.isArray(entry) &&
+        entry.every((item) => typeof item === "string")
+      ) {
+        picked.push(...entry);
+      }
+    }
+  }
+
+  const familiar = picked.some((item) =>
+    item.startsWith("Ich kenne alle")
+  );
+
+  const session = await prisma.learningSession.findUnique({
+    where: { id: sessionId },
+  });
+
+  if (!session) {
+    return;
+  }
+
+  const existing = readRuntimeState(session.runtimeState);
+
+  await prisma.learningSession.update({
+    where: { id: sessionId },
+    data: {
+      runtimeState: toPrismaJson({
+        ...existing,
+        data: {
+          ...(existing.data ?? {}),
+          [exercise.selectionKey]: familiar ? [] : picked,
+        },
+      }),
+    },
+  });
+}
+
+async function supportLanguageFor(
+  session: SessionRecord
+): Promise<string> {
+  if (!session.learnerId) {
+    return "en";
+  }
+
+  const profile = await prisma.learnerProfile.findUnique({
+    where: { id: session.learnerId },
+    select: { supportLanguage: true },
+  });
+
+  const code = profile?.supportLanguage;
+
+  if (
+    code === "en" ||
+    code === "fr" ||
+    code === "es" ||
+    code === "tr" ||
+    code === "ar"
+  ) {
+    return code;
+  }
+
+  return "en";
+}
+
 /* ============================================================
  * DETERMINE NEXT POSITION
  * ============================================================
@@ -1014,7 +1510,8 @@ function getInitialPosition(
 
 function getNextPosition(
   curriculum: unknown,
-  currentBlock: string
+  currentBlock: string,
+  selections: Record<string, string[]> = {}
 ): RuntimePosition | null {
 
   const data =
@@ -1045,27 +1542,31 @@ function getNextPosition(
   }
 
 
-  const nextBlock =
-    blockNames[
-      currentIndex + 1
-    ];
+  for (
+    let index = currentIndex + 1;
+    index < blockNames.length;
+    index += 1
+  ) {
+    const nextBlock = blockNames[index];
 
+    if (
+      shouldSkipBlock(
+        data[nextBlock],
+        selections
+      )
+    ) {
+      continue;
+    }
 
-  if (!nextBlock) {
-    return null;
-  }
-
-
-  return {
-
-    block:
-      nextBlock,
-
-    step:
-      getBlockStep(
+    return {
+      block: nextBlock,
+      step: getBlockStep(
         data[nextBlock]
       ),
-  };
+    };
+  }
+
+  return null;
 }
 
 
@@ -1091,6 +1592,7 @@ function getRuntimeBlockNames(
       "level",
       "day",
       "curriculumId",
+      "completion",
     ]);
 
 
@@ -1142,6 +1644,20 @@ function getBlockStep(
  *
  * The entire top-level block is returned.
  */
+
+function blockExists(
+  curriculum: unknown,
+  block: string
+): boolean {
+  if (
+    typeof curriculum !== "object" ||
+    curriculum === null
+  ) {
+    return false;
+  }
+
+  return block in (curriculum as CurriculumObject);
+}
 
 function getCurriculumBlock(
   curriculum: unknown,
@@ -1251,6 +1767,27 @@ function normalizeExercise(
 
     const data =
       content as Record<string, unknown>;
+
+      
+    // Handle curriculum blocks that wrap the exercise
+    // in a nested `exercise` property.
+    const nestedExercise = data.exercise;
+
+    if (
+      typeof nestedExercise === "object" &&
+      nestedExercise !== null
+    ) {
+      const nestedData =
+        nestedExercise as Record<string, unknown>;
+
+      if (
+        typeof nestedData.id === "string" &&
+        typeof nestedData.type === "string"
+      ) {
+        return nestedData as unknown as Exercise;
+      }
+    }
+
 
 
     /*
@@ -1399,17 +1936,27 @@ if (
  * ============================================================
  */
 
-function buildRuntimeResult(
+async function buildRuntimeResult(
   session: SessionRecord,
   curriculum: unknown,
   position: RuntimePosition
-): RuntimeResult {
+): Promise<RuntimeResult> {
 
-  const content =
+  const rawContent =
     getBlockContent(
       curriculum,
       position.block,
       position.step
+    );
+
+  const content =
+    stripAnswerKeys(
+      personalizeBlock(
+        rawContent,
+        curriculum,
+        readSelections(session.runtimeState),
+        await supportLanguageFor(session)
+      )
     );
 
 
@@ -1534,6 +2081,26 @@ async function setRuntimeStatus(
 
   return getRuntime(
     session.id
+  );
+}
+
+
+export async function recoverFromAssessmentFailure(
+  sessionId: string
+): Promise<RuntimeResult> {
+  const session = await prisma.learningSession.findUnique({
+    where: {
+      id: sessionId,
+    },
+  });
+
+  if (!session) {
+    throw new Error("Learning session not found.");
+  }
+
+  return setRuntimeStatus(
+    session,
+    "WAITING_FOR_RESPONSE"
   );
 }
 
@@ -1834,7 +2401,13 @@ export async function chooseCompletionPath(
       content: {
 
         type:
-          "track-switch",
+          "message",
+
+        title:
+          "Weiter mit FLIESI",
+
+        message:
+          "Du kannst das heutige Deutsch jetzt im Gespräch mit FLIESI verwenden. Dein Platz in PRÜFI bleibt gespeichert. Das Gespräch selbst wird als Nächstes angebunden.",
 
         target:
           "FLIESI",
@@ -1878,10 +2451,13 @@ export async function chooseCompletionPath(
     content: {
 
       type:
-        "continue-prufi",
+        "message",
 
-      action:
-        "resolve-next-day",
+      title:
+        "Weiter mit PRÜFI",
+
+      message:
+        "Tag 2 ist der nächste PRÜFI-Tag. Er wird als Nächstes aufgebaut. Dein Abschluss von Tag 1 bleibt gespeichert.",
     },
 
     exerciseIndex:

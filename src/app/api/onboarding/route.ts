@@ -16,6 +16,14 @@ const VALID_MODES = [
   "PERFORM",
 ];
 
+const VALID_SUPPORT_LANGUAGES = [
+  "en",
+  "fr",
+  "es",
+  "tr",
+  "ar",
+];
+
 export async function GET() {
   try {
     // --------------------------------------------------------
@@ -125,6 +133,11 @@ export async function POST(request: Request) {
         ? body.currentCurriculumId.trim()
         : null;
 
+    const supportLanguage =
+      typeof body.supportLanguage === "string"
+        ? body.supportLanguage.trim().toLowerCase()
+        : "en";
+
     // --------------------------------------------------------
     // Validate level
     // --------------------------------------------------------
@@ -143,6 +156,16 @@ export async function POST(request: Request) {
     // --------------------------------------------------------
     // Validate learning mode
     // --------------------------------------------------------
+
+    if (!VALID_SUPPORT_LANGUAGES.includes(supportLanguage)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "A valid support language is required.",
+        },
+        { status: 400 }
+      );
+    }
 
     if (!VALID_MODES.includes(currentMode)) {
       return NextResponse.json(
@@ -166,6 +189,7 @@ export async function POST(request: Request) {
 
         data: {
           level,
+          supportLanguage,
           currentMode:
             currentMode as "LEARN" | "PERFORM",
           currentDay: 1,

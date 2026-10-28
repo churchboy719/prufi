@@ -1,5 +1,4 @@
-//import day01 from "../../data/curriculum/progression/week-01/day-01";
-import { day01 } from "../../data/curriculum/progression/week-01/day-01";
+import { day01LesenHoeren } from "../../data/curriculum/progression/week-01/day-01-lesen-hoeren";
 
 export type ResolvedCurriculum = {
   id: string;
@@ -16,10 +15,10 @@ export function resolveCurriculum(
 
   if (normalizedLevel === "B2" && day === 1) {
     return {
-      id: "b2-day-01",
+      id: "b2-day-01-lesen-hoeren",
       level: "B2",
       day: 1,
-      curriculum: day01,
+      curriculum: day01LesenHoeren,
     };
   }
 

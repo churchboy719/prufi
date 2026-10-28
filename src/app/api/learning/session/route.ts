@@ -136,19 +136,27 @@ export async function POST() {
       error
     );
 
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to start learning session.";
+
+    if (message === "Learner must complete onboarding first.") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Onboarding is required.",
+        },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json(
       {
         success: false,
-
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to start learning session.",
+        error: message,
       },
-
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }
